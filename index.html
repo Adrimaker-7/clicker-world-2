@@ -153,12 +153,30 @@ const worlds=[
 ];
 let coins=0,clicks=0,power=1,pps=0,gems=0,rebirths=0,totalEarned=0;
 let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
-let petMultiplier=1,noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
+let petMultiplier=1,coinMultiplier=1,luckBonus=0,boostUntil=0,noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
 function say(t){$("notice").textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
-function recalc(){power=1;pps=0;upgrades.forEach(u=>{if(u.type==="click")power+=u.value*u.level;else pps+=u.value*u.level});petMultiplier=equipped>=0&&pets[equipped]?pets[equipped].bonus:1}
-function earn(n){let amount=n*petMultiplier*(1+rebirths*.25);coins+=amount;totalEarned+=amount}
+function recalc(){
+ power=1;pps=0;coinMultiplier=1;luckBonus=0;
+ upgrades.forEach(u=>{
+  if(u.type==="click")power+=u.value*u.level;
+  else if(u.type==="auto")pps+=u.value*u.level;
+  else if(u.type==="multiplier")coinMultiplier+=u.value*u.level;
+  else if(u.type==="luck")luckBonus+=u.value*u.level;
+ });
+ petMultiplier=equipped>=0&&pets[equipped]?pets[equipped].bonus:1;
+}
+function earn(n){
+ const boost=Date.now()<boostUntil?1.5:1;
+ let amount=n*petMultiplier*(1+rebirths*.25)*coinMultiplier*boost;
+ coins+=amount;totalEarned+=amount;
+}
 function clickCoin(){earn(power);clicks++;render()}
-function buyUpgrade(i){let u=upgrades[i];if(coins<u.cost)return;coins-=u.cost;u.level++;u.cost=Math.ceil(u.cost*1.65);recalc();render();say("¡Mejora comprada! 🚀")}
+function buyUpgrade(i){
+ let u=upgrades[i];if(!u||coins<u.cost)return;
+ coins-=u.cost;u.level++;u.cost=Math.ceil(u.cost*1.65);
+ if(u.type==="timed")boostUntil=Math.max(Date.now(),boostUntil)+60000;
+ recalc();render();say(u.type==="timed"?"¡Mega impulso activado durante 60 segundos! ⚡":"¡Mejora comprada! 🚀");
+}
 function hatch(golden){
  const cost=golden?5000:500;if(coins<cost){say("¡No tienes suficientes monedas!");return}
  coins-=cost;let r=Math.random(),index;
@@ -177,7 +195,7 @@ function rebirth(){
 function chooseWorld(i){if(totalEarned<worlds[i].need){say("Todavía no has desbloqueado este mundo.");return}world=i;if(!unlockedWorlds.includes(i))unlockedWorlds.push(i);render();say("¡Bienvenido a "+worlds[i].name+"!")}
 function render(){
  $("coins").textContent=fmt(coins)+" 🪙";$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
- $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="x"+(petMultiplier*(1+rebirths*.25)).toFixed(2);
+ $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="x"+(petMultiplier*(1+rebirths*.25)).toFixed(2)+" · Monedas x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase();
  $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
  const secret=totalEarned>=100000?"<div class='item'><div><b>🔮 Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
@@ -189,12 +207,20 @@ function render(){
  $("rebirthProgress").style.width=Math.min(100,coins/need*100)+"%";$("rebirthButton").disabled=coins<need;
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
 }
-function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds}}
+function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil}}
 function applySnapshot(s){
  if(!s||typeof s!=="object")return;
  if(Number.isFinite(s.coins))coins=s.coins;
  if(Number.isFinite(s.clicks))clicks=s.clicks;
- if(Array.isArray(s.upgrades))upgrades=s.upgrades.map(u=>({...u}));
+ if(Array.isArray(s.upgrades)){
+  const saved=s.upgrades;
+  upgrades=defaultUpgrades.map(base=>{
+   const previous=saved.find(u=>u.name===base.name);
+   return previous?{...base,...previous}:{...base};
+  });
+  saved.filter(u=>!defaultUpgrades.some(base=>base.name===u.name))
+   .forEach(u=>upgrades.push({...u}));
+ }
  gems=Number.isFinite(s.gems)?s.gems:0;
  rebirths=Number.isFinite(s.rebirths)?s.rebirths:0;
  totalEarned=Number.isFinite(s.totalEarned)?s.totalEarned:coins;
@@ -249,7 +275,7 @@ $("egg").addEventListener("click",()=>hatch(false));$("goldEgg").addEventListene
 $("rebirthButton").addEventListener("click",rebirth);$("save").addEventListener("click",save);
 $("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
 setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
-function resetGameState(){coins=0;clicks=0;gems=0;rebirths=0;totalEarned=0;upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
+function resetGameState(){coins=0;clicks=0;gems=0;rebirths=0;totalEarned=0;boostUntil=0;upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
 function authMessage(message){$("authNotice").textContent=message}
 function internalEmail(username){return username.toLowerCase()+"@clickerworld2.invalid"}
 function validUsername(username){return /^[a-zA-Z0-9_]{3,20}$/.test(username)}
