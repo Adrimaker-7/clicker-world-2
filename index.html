@@ -54,6 +54,13 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
 .auth-card{width:min(430px,100%);background:#1b2040;border:1px solid #625a9e;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0009}
 .auth-card h2{color:var(--gold);margin:0 0 8px}.auth-card input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #62699b;background:#10152e;color:#fff;font-size:16px}
 .auth-card button{width:100%;margin-top:9px}.auth-note{font-size:12px;color:#c4c8e8;line-height:1.5;margin-top:14px}.accountbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px auto;color:#d9dafa;font-size:13px}.accountbar button{padding:7px 10px}
+
+#gemArena{position:relative;height:270px;max-width:620px;margin:14px auto;background:radial-gradient(circle at 50% 40%,#245b86,#101a3c 72%);border:2px solid #6bdcff;border-radius:16px;overflow:hidden}
+#gemTarget{position:absolute;display:none;width:58px;height:58px;border:0;border-radius:50%;font-size:32px;background:linear-gradient(145deg,#b8f5ff,#397bff);box-shadow:0 0 22px #55dfff;cursor:pointer;touch-action:manipulation}
+#gemTarget:active{transform:scale(.88)}
+.gemgame-stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:12px}
+.gemgame-stats b{color:var(--gold)}
+
 </style>
 </head>
 <body>
@@ -89,6 +96,7 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   <button class="tab active" data-tab="shop">🛒 Tienda</button>
   <button class="tab" data-tab="pets">🐾 Mascotas</button>
   <button class="tab" data-tab="worlds">🌎 Mundos</button>
+  <button class="tab" data-tab="minigame">💎 Minijuego</button>
   <button class="tab" data-tab="rebirth">🔄 Rebirth</button>
  </nav>
  <section id="shop" class="panel section active">
@@ -109,6 +117,22 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   <h2>🌎 EXPLORA NUEVOS MUNDOS</h2>
   <p class="muted">Desbloquea mundos acumulando monedas ganadas durante tu aventura.</p>
   <div id="worldList"></div>
+ </section>
+
+ <section id="minigame" class="panel section">
+  <h2>💎 CAZADOR DE DIAMANTES</h2>
+  <p class="muted">¡Atrapa los diamantes que aparecen! Tienes 20 segundos. Cada 8 diamantes atrapados consigues 1 diamante para tu cuenta (máximo 5 por partida).</p>
+  <div class="gemgame-stats">
+   <span>⏱️ Tiempo: <b id="gemTime">20</b>s</span>
+   <span>🎯 Atrapados: <b id="gemScore">0</b></span>
+   <span>💎 Tus gemas: <b id="gemTotal">0</b></span>
+  </div>
+  <div id="gemArena" aria-label="Zona del minijuego">
+   <button id="gemTarget" aria-label="Atrapar diamante">💎</button>
+   <div id="gemIntro" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#eafaff">Pulsa EMPEZAR y atrapa tantos diamantes como puedas.</div>
+  </div>
+  <p style="text-align:center"><button class="buy" id="gemStart">🎮 EMPEZAR PARTIDA</button></p>
+  <p class="muted" id="gemMessage" style="text-align:center" aria-live="polite">¡Cada ronda dura 20 segundos!</p>
  </section>
  <section id="rebirth" class="panel section">
   <h2>🔄 RENACIMIENTO (REBIRTH)</h2>
@@ -235,7 +259,7 @@ function rebirth(){
 }
 function chooseWorld(i){const w=worlds[i];if(!w)return;if(!unlockedWorlds.includes(i)){if(coins<w.need){say("Necesitas "+fmt(w.need)+" monedas para desbloquear este mundo.");return}if(!confirm("¿Desbloquear "+w.name+" por "+fmt(w.need)+" monedas?"))return;coins-=w.need;unlockedWorlds.push(i);save(false)}world=i;render();say("¡Bienvenido a "+w.name+"! Multiplicador x"+w.multiplier)}
 function render(){
- $("coins").textContent=fmt(coins)+" 🪙";$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
+ $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
  $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota/renacer x"+(petMultiplier*(1+rebirths*.25)).toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
  $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
@@ -253,6 +277,49 @@ function render(){
  $("rebirthProgress").style.width=Math.min(100,coins/need*100)+"%";$("rebirthButton").disabled=coins<need;
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
 }
+
+// Minijuego: Cazador de Diamantes
+let gemGameTimer=null, gemGameActive=false, gemGameScore=0, gemGameSeconds=20;
+function moveGemTarget(){
+ const arena=$("gemArena"),target=$("gemTarget");
+ const maxX=Math.max(0,arena.clientWidth-target.offsetWidth);
+ const maxY=Math.max(0,arena.clientHeight-target.offsetHeight);
+ target.style.left=Math.floor(Math.random()*(maxX+1))+"px";
+ target.style.top=Math.floor(Math.random()*(maxY+1))+"px";
+}
+function finishGemGame(){
+ if(!gemGameActive)return;
+ gemGameActive=false;
+ clearInterval(gemGameTimer);gemGameTimer=null;
+ $("gemTarget").style.display="none";
+ const reward=Math.min(5,Math.floor(gemGameScore/8));
+ if(reward>0){gems+=reward;save(false);say("¡Has ganado "+reward+" 💎 en el minijuego!");}
+ $("gemMessage").textContent=reward>0
+  ?"¡Partida terminada! Has ganado "+reward+" diamante(s)."
+  :"¡Partida terminada! Necesitas atrapar al menos 8 diamantes para ganar 1.";
+ $("gemIntro").style.display="grid";
+ $("gemIntro").textContent="🏁 ¡Fin de la partida! Puntuación: "+gemGameScore+" · Premio: "+reward+" 💎";
+ $("gemStart").disabled=false;
+ $("gemTotal").textContent=fmt(gems);
+}
+function startGemGame(){
+ if(gemGameActive)return;
+ gemGameActive=true;gemGameScore=0;gemGameSeconds=20;
+ $("gemScore").textContent="0";$("gemTime").textContent="20";
+ $("gemMessage").textContent="¡Rápido! ¡Atrapa los diamantes!";
+ $("gemIntro").style.display="none";$("gemTarget").style.display="block";
+ $("gemStart").disabled=true;moveGemTarget();
+ gemGameTimer=setInterval(()=>{
+  gemGameSeconds--; $("gemTime").textContent=gemGameSeconds;
+  if(gemGameSeconds<=0)finishGemGame();
+ },1000);
+}
+$("gemStart").addEventListener("click",startGemGame);
+$("gemTarget").addEventListener("click",()=>{
+ if(!gemGameActive)return;
+ gemGameScore++;$("gemScore").textContent=gemGameScore;moveGemTarget();
+});
+
 function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil,diamondBuys}}
 function applySnapshot(s){
  if(!s||typeof s!=="object")return;
