@@ -210,6 +210,11 @@ header{
 #clicker:active{transform:translateY(5px);box-shadow:inset 0 3px rgba(255,255,255,.1),0 3px 0 #29234f}
 @media(max-width:520px){.panel,.hero{padding:12px}.item{gap:8px;padding:10px}.tab{padding:9px 10px}}
 
+.egg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin:14px 0 20px}
+.egg-card{display:flex;align-items:center;gap:12px;min-height:94px;padding:12px;border:1px solid #6b668e;border-radius:12px;background:linear-gradient(145deg,rgba(49,47,83,.96),rgba(22,27,51,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 0 #111629,0 7px 12px rgba(0,0,0,.2)}
+.egg-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;font-size:30px;border-radius:10px;background:linear-gradient(145deg,#454365,#20243f);border:2px solid #8e83b9;box-shadow:inset 0 2px 6px rgba(255,255,255,.13)}
+.egg-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.egg-info b{color:#fff1b7;font-size:14px}.egg-info small{color:#c5c6dc;font-size:11px;line-height:1.25}.egg-info .egg-cost{color:#ffe28a;font-weight:800}.egg-card .buy{white-space:nowrap;min-width:66px}
+@media(max-width:520px){.egg-grid{grid-template-columns:1fr}.egg-card{min-height:86px}}
 </style>
 </head>
 <body>
@@ -257,8 +262,7 @@ header{
  <section id="pets" class="panel section">
   <h2>🐾 MASCOTAS Y HUEVOS</h2>
   <p class="muted">Abre huevos para conseguir mascotas. Equipa una para recibir su bonus.</p>
-  <div class="item"><div><b>🥚 Huevo básico</b><br><small>Puede salir una mascota común, poco común o épica.</small></div><button class="buy" id="egg">ABRIR · 500 🪙</button></div>
-  <div class="item"><div><b>🌟 Huevo dorado</b><br><small>¡Mejores posibilidades de conseguir mascotas raras!</small></div><button class="buy" id="goldEgg">ABRIR · 5.000 🪙</button></div>
+  <div class="egg-grid" id="eggShop"></div><button class="buy" id="goldEgg">ABRIR · 5.000 🪙</button></div>
   <h2>Tu colección</h2><div id="petCollection" class="pet-grid"></div>
  </section>
  <section id="worlds" class="panel section">
@@ -318,8 +322,39 @@ const petTypes=[
  {name:"Zorro mágico",emoji:"🦊",bonus:1.5,rarity:"Raro"},
  {name:"Dragón",emoji:"🐉",bonus:2,rarity:"Épico"},
  {name:"Unicornio",emoji:"🦄",bonus:2.5,rarity:"Legendario"},
- {name:"Fénix",emoji:"🔥",bonus:3,rarity:"Mítico"}
+ {name:"Fénix",emoji:"🔥",bonus:3,rarity:"Mítico"},
+ {name:"Slime",emoji:"🟢",bonus:1.3,rarity:"Poco común"},
+ {name:"Búho mágico",emoji:"🦉",bonus:1.55,rarity:"Raro"},
+ {name:"Tiburón",emoji:"🦈",bonus:1.75,rarity:"Raro"},
+ {name:"Gólem",emoji:"🗿",bonus:2.2,rarity:"Épico"},
+ {name:"Pegaso",emoji:"🐎",bonus:2.7,rarity:"Legendario"},
+ {name:"León solar",emoji:"🦁",bonus:3.2,rarity:"Mítico"},
+ {name:"Pulpo abisal",emoji:"🐙",bonus:3.5,rarity:"Mítico"},
+ {name:"Alienígena",emoji:"👽",bonus:4,rarity:"Mítico"},
+ {name:"Dragón arcoíris",emoji:"🐲",bonus:5,rarity:"Mítico"},
+ {name:"Gato cósmico",emoji:"😺",bonus:6,rarity:"Mítico"}
 ];
+const eggTypes=[
+ {id:"basic",name:"Huevo básico",emoji:"🥚",cost:500,desc:"Para empezar tu colección.",pool:[0,1,2,7],weights:[42,30,20,8]},
+ {id:"gold",name:"Huevo dorado",emoji:"🌟",cost:5000,desc:"Más posibilidades de mascotas raras.",pool:[1,2,3,4,8],weights:[10,24,30,26,10]},
+ {id:"forest",name:"Huevo del bosque",emoji:"🌿",cost:25000,desc:"Criaturas mágicas del bosque.",pool:[2,3,7,8,9],weights:[20,25,25,20,10]},
+ {id:"ocean",name:"Huevo oceánico",emoji:"🌊",cost:150000,desc:"Mascotas de las profundidades.",pool:[3,4,8,9,13],weights:[15,20,25,25,20]},
+ {id:"lava",name:"Huevo volcánico",emoji:"🌋",cost:750000,desc:"Criaturas de fuego y roca.",pool:[4,5,10,11,12],weights:[25,25,20,20,10]},
+ {id:"crystal",name:"Huevo cristalino",emoji:"💎",cost:5000000,desc:"Mascotas de gran poder.",pool:[4,5,9,10,13],weights:[15,25,20,20,20]},
+ {id:"cosmic",name:"Huevo cósmico",emoji:"🌌",cost:25000000,desc:"Seres llegados de las estrellas.",pool:[5,6,11,12,13,14],weights:[20,20,15,15,15,15]},
+ {id:"shadow",name:"Huevo de sombras",emoji:"🌑",cost:100000000,desc:"Una colección misteriosa y poderosa.",pool:[6,9,10,12,13,14],weights:[20,15,15,20,15,15]},
+ {id:"rainbow",name:"Huevo arcoíris",emoji:"🌈",cost:500000000,desc:"¡Solo mascotas extraordinarias!",pool:[5,6,10,11,12,13,14],weights:[10,15,15,15,15,15,15]},
+ {id:"divine",name:"Huevo divino",emoji:"👑",cost:2500000000,desc:"El huevo más exclusivo de todos.",pool:[6,10,11,12,13,14],weights:[10,15,15,15,20,25]}
+];
+function hatchEgg(id){
+ const egg=eggTypes.find(e=>e.id===id);if(!egg)return;
+ if(coins<egg.cost){say("Necesitas "+fmt(egg.cost)+" monedas para abrir este huevo.");return}
+ coins-=egg.cost;
+ let roll=Math.random()*egg.weights.reduce((a,b)=>a+b,0),chosen=egg.pool[0];
+ for(let i=0;i<egg.pool.length;i++){roll-=egg.weights[i];if(roll<=0){chosen=egg.pool[i];break}}
+ const pet=petTypes[chosen];pets.push({...pet});if(equipped<0)equipped=pets.length-1;
+ recalc();render();save(false);say("¡Del "+egg.name+" salió "+pet.emoji+" "+pet.name+"!");
+}
 const worlds=[
  {name:"Mundo normal",emoji:"🌍",need:0,multiplier:1},
  {name:"Mundo de caramelo",emoji:"🍬",need:10000,multiplier:2},
@@ -400,6 +435,7 @@ function render(){
   const price=item.kind==="boost"?fmt(item.cost*(1+(diamondBuys.permanentBoost||0)*0.75)):fmt(item.cost);
   return `<div class="item"><div><b>${item.emoji} ${item.name}</b><br><small>${item.desc}${item.kind==="boost"?" · Compras: "+(diamondBuys.permanentBoost||0):""}<br>Precio: ${price} 💎</small></div><button class="buy" data-diamond="${item.id}" ${owned||gems<(item.kind==="boost"?item.cost*(1+(diamondBuys.permanentBoost||0)*0.75):item.cost)?"disabled":""}>${owned?"COMPRADO":"COMPRAR"}</button></div>`;
  }).join("");
+ $("eggShop").innerHTML=eggTypes.map(e=>`<div class="egg-card"><div class="egg-icon">${e.emoji}</div><div class="egg-info"><b>${e.name}</b><small>${e.desc}</small><small class="egg-cost">Precio: ${fmt(e.cost)} 🪙</small></div><button class="buy" data-egg="${e.id}" ${coins<e.cost?"disabled":""}>ABRIR</button></div>`).join("");
  $("petCollection").innerHTML=pets.length?pets.map((p,i)=>`<div class="pet"><div class="emoji">${p.emoji}</div><b>${p.name}</b><small>${p.rarity}<br>Bonus x${p.bonus}</small><br><button class="buy" data-pet="${i}" style="margin-top:8px">${equipped===i?"EQUIPADA":"EQUIPAR"}</button></div>`).join(""):"<p class='muted'>Todavía no tienes mascotas. ¡Abre un huevo!</p>";
  $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>Multiplicador: x${w.multiplier} · ${i===0?"Gratis":unlockedWorlds.includes(i)?"Desbloqueado":"Precio: "+fmt(w.need)+" monedas"}</small></div><button class="buy" data-world="${i}" ${(!unlockedWorlds.includes(i)&&coins<w.need)?"disabled":""}>${world===i?"ACTUAL":unlockedWorlds.includes(i)?"VIAJAR":"🔓 DESBLOQUEAR · "+fmt(w.need)+" 🪙"}</button></div>`).join("");
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
@@ -511,7 +547,7 @@ $("upgrades").addEventListener("click",e=>{let b=e.target.closest("[data-up]");i
  $("diamondShop").addEventListener("click",e=>{let b=e.target.closest("[data-diamond]");if(b)buyDiamondItem(b.dataset.diamond)});
 $("petCollection").addEventListener("click",e=>{let b=e.target.closest("[data-pet]");if(b)equipPet(+b.dataset.pet)});
 $("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]");if(b)chooseWorld(+b.dataset.world)});
-$("egg").addEventListener("click",()=>hatch(false));$("goldEgg").addEventListener("click",()=>hatch(true));
+$("eggShop").addEventListener("click",e=>{const b=e.target.closest("[data-egg]");if(b)hatchEgg(b.dataset.egg)});
 $("save").addEventListener("click",save);
 $("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
 setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
