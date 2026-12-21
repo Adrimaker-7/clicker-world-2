@@ -160,11 +160,11 @@ const petTypes=[
  {name:"Fénix",emoji:"🔥",bonus:3,rarity:"Mítico"}
 ];
 const worlds=[
- {name:"Mundo normal",emoji:"🌍",need:0},
- {name:"Mundo de caramelo",emoji:"🍬",need:10000},
- {name:"Mundo volcánico",emoji:"🌋",need:50000},
- {name:"Mundo espacial",emoji:"🚀",need:250000},
- {name:"Mundo secreto",emoji:"👾",need:1000000}
+ {name:"Mundo normal",emoji:"🌍",need:0,multiplier:1},
+ {name:"Mundo de caramelo",emoji:"🍬",need:10000,multiplier:2},
+ {name:"Mundo volcánico",emoji:"🌋",need:100000,multiplier:3},
+ {name:"Mundo espacial",emoji:"🚀",need:1000000,multiplier:5},
+ {name:"Mundo secreto",emoji:"👾",need:100000000,multiplier:10}
 ];
 let coins=0,clicks=0,power=1,pps=0,gems=0,rebirths=0,totalEarned=0;
 let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
@@ -184,7 +184,7 @@ function recalc(){
 }
 function earn(n){
  const boost=Date.now()<boostUntil?1.5:1;
- let amount=n*petMultiplier*(1+rebirths*.25)*coinMultiplier*diamondMultiplier*boost;
+ let amount=n*worlds[world].multiplier*petMultiplier*(1+rebirths*.25)*coinMultiplier*diamondMultiplier*boost;
  coins+=amount;totalEarned+=amount;
 }
 function clickCoin(){earn(power);clicks++;render()}
@@ -198,13 +198,12 @@ const diamondItems=[
  {id:"fox",name:"Zorro celestial",emoji:"🦊",desc:"Mascota exclusiva · Bonus x3",cost:10,kind:"pet"},
  {id:"dragon",name:"Dragón de cristal",emoji:"🐲",desc:"Mascota exclusiva · Bonus x4",cost:25,kind:"pet"},
  {id:"permanentBoost",name:"Bendición de gemas",emoji:"✨",desc:"+25% monedas para siempre por compra",cost:15,kind:"boost"},
- {id:"specialEgg",name:"Huevo legendario",emoji:"🥚",desc:"Consigue una mascota épica o mejor",cost:8,kind:"egg"},
- {id:"secretWorld",name:"Portal del mundo secreto",emoji:"🌌",desc:"Desbloquea el Mundo secreto",cost:40,kind:"world"}
+ {id:"specialEgg",name:"Huevo legendario",emoji:"🥚",desc:"Consigue una mascota épica o mejor",cost:8,kind:"egg"}
 ];
 function buyDiamondItem(id){
  const item=diamondItems.find(x=>x.id===id);if(!item)return;
  if(gems<item.cost){say("¡No tienes suficientes diamantes! 💎");return}
- if((item.kind==="pet"||item.kind==="world")&&diamondBuys[id]){say("¡Ya has comprado este premio!");return}
+ if(item.kind==="pet"&&diamondBuys[id]){say("¡Ya has comprado este premio!");return}
  gems-=item.cost;
  if(item.kind==="pet"){
   const pet=item.id==="fox"?{name:"Zorro celestial",emoji:"🦊",bonus:3,rarity:"Exclusivo"}:
@@ -216,9 +215,6 @@ function buyDiamondItem(id){
   const pool=petTypes.filter(p=>["Épico","Legendario","Mítico"].includes(p.rarity));
   const pet=pool[Math.floor(Math.random()*pool.length)];
   pets.push({...pet});if(equipped<0)equipped=pets.length-1;
- }else if(item.kind==="world"){
-  diamondBuys.secretWorld=true;
-  if(!unlockedWorlds.includes(4))unlockedWorlds.push(4);
  }
  recalc();render();save(false);say("¡Compra realizada: "+item.name+"! 💎");
 }
@@ -237,11 +233,11 @@ function rebirth(){
  if(!confirm("¿Hacer rebirth y recibir "+reward+" gemas? Tus monedas y mejoras volverán a cero."))return;
  gems+=reward;rebirths++;coins=0;upgrades=structuredClone(defaultUpgrades);recalc();render();say("¡REBIRTH conseguido! ✨")
 }
-function chooseWorld(i){if(totalEarned<worlds[i].need&&!unlockedWorlds.includes(i)){say("Todavía no has desbloqueado este mundo.");return}world=i;if(!unlockedWorlds.includes(i))unlockedWorlds.push(i);render();say("¡Bienvenido a "+worlds[i].name+"!")}
+function chooseWorld(i){const w=worlds[i];if(!w)return;if(!unlockedWorlds.includes(i)){if(coins<w.need){say("Necesitas "+fmt(w.need)+" monedas para desbloquear este mundo.");return}if(!confirm("¿Desbloquear "+w.name+" por "+fmt(w.need)+" monedas?"))return;coins-=w.need;unlockedWorlds.push(i);save(false)}world=i;render();say("¡Bienvenido a "+w.name+"! Multiplicador x"+w.multiplier)}
 function render(){
  $("coins").textContent=fmt(coins)+" 🪙";$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
- $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="x"+(petMultiplier*(1+rebirths*.25)).toFixed(2)+" · Monedas x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
- $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase();
+ $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota/renacer x"+(petMultiplier*(1+rebirths*.25)).toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
+ $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
  $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
  const secret=totalEarned>=100000?"<div class='item'><div><b>🔮 Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
  $("secretBox").innerHTML=secret;
@@ -251,7 +247,7 @@ function render(){
   return `<div class="item"><div><b>${item.emoji} ${item.name}</b><br><small>${item.desc}${item.kind==="boost"?" · Compras: "+(diamondBuys.permanentBoost||0):""}<br>Precio: ${price} 💎</small></div><button class="buy" data-diamond="${item.id}" ${owned||gems<(item.kind==="boost"?item.cost*(1+(diamondBuys.permanentBoost||0)*0.75):item.cost)?"disabled":""}>${owned?"COMPRADO":"COMPRAR"}</button></div>`;
  }).join("");
  $("petCollection").innerHTML=pets.length?pets.map((p,i)=>`<div class="pet"><div class="emoji">${p.emoji}</div><b>${p.name}</b><small>${p.rarity}<br>Bonus x${p.bonus}</small><br><button class="buy" data-pet="${i}" style="margin-top:8px">${equipped===i?"EQUIPADA":"EQUIPAR"}</button></div>`).join(""):"<p class='muted'>Todavía no tienes mascotas. ¡Abre un huevo!</p>";
- $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>${w.need===0?"Disponible": "Desbloqueo: "+fmt(w.need)+" monedas ganadas en total"}</small></div><button class="buy" data-world="${i}" ${(totalEarned<w.need&&!unlockedWorlds.includes(i))?"disabled":""}>${world===i?"ACTUAL":(totalEarned>=w.need||unlockedWorlds.includes(i))?"VIAJAR":"🔒 BLOQUEADO"}</button></div>`).join("");
+ $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>Multiplicador: x${w.multiplier} · ${i===0?"Gratis":unlockedWorlds.includes(i)?"Desbloqueado":"Precio: "+fmt(w.need)+" monedas"}</small></div><button class="buy" data-world="${i}" ${(!unlockedWorlds.includes(i)&&coins<w.need)?"disabled":""}>${world===i?"ACTUAL":unlockedWorlds.includes(i)?"VIAJAR":"🔓 DESBLOQUEAR · "+fmt(w.need)+" 🪙"}</button></div>`).join("");
  const need=100000*Math.pow(2,rebirths),reward=Math.max(1,Math.floor(Math.sqrt(Math.max(0,coins)/need)));
  $("rebirthNeed").textContent=fmt(need)+" 🪙";$("rebirthReward").textContent=reward+" 💎";$("rebirths").textContent=rebirths;$("rebirthBonus").textContent="x"+(1+rebirths*.25).toFixed(2);
  $("rebirthProgress").style.width=Math.min(100,coins/need*100)+"%";$("rebirthButton").disabled=coins<need;
