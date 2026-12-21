@@ -6,10 +6,11 @@
 const SUPABASE_URL = "https://rmhdntrblthnblcbbrgi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xuBCMctEWlDudF9CcL_GPA_8Au0sxtD";
 
-const supabaseClient = window.supabase.createClient(
+window.supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+const supabaseClient = window.supabaseClient;
 </script>
 
 <meta charset="UTF-8">
@@ -66,7 +67,7 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   <button class="buy" id="loginBtn">INICIAR SESIÓN</button>
   <button class="action" id="registerBtn">CREAR CUENTA</button>
   <div class="notice" id="authNotice" aria-live="polite"></div>
-  <p class="auth-note">⚠️ Esta versión de prueba guarda las cuentas solo en este navegador y dispositivo. No permite sincronizar partidas entre dispositivos ni ofrece seguridad de un servidor real. No uses una contraseña que utilices en otros sitios.</p>
+  <p class="auth-note">🔒 Tu cuenta y tu progreso se guardan online. Usa una contraseña segura y no la compartas.</p>
  </div>
 </div>
 <main>
@@ -122,7 +123,7 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   <button class="action" id="reset">🔄 Borrar partida</button>
  </div>
  <div class="notice" id="notice" aria-live="polite"></div>
- <footer>CLICKER WORLD 2 · El progreso se guarda en este navegador. ¡A por el siguiente millón!</footer>
+ <footer>CLICKER WORLD 2 · Tu progreso se guarda online. ¡A por el siguiente millón!</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id), fmt=n=>Math.floor(n).toLocaleString("es-ES");
@@ -152,7 +153,7 @@ const worlds=[
 ];
 let coins=0,clicks=0,power=1,pps=0,gems=0,rebirths=0,totalEarned=0;
 let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
-let petMultiplier=1,noticeTimer,currentUser=null;
+let petMultiplier=1,noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
 function say(t){$("notice").textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
 function recalc(){power=1;pps=0;upgrades.forEach(u=>{if(u.type==="click")power+=u.value*u.level;else pps+=u.value*u.level});petMultiplier=equipped>=0&&pets[equipped]?pets[equipped].bonus:1}
 function earn(n){let amount=n*petMultiplier*(1+rebirths*.25);coins+=amount;totalEarned+=amount}
@@ -189,16 +190,56 @@ function render(){
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
 }
 function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds}}
-function save(){if(!currentUser)return;localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()));say("¡Partida de "+currentUser+" guardada! 💾")}
-function load(saveKey){
- try{const s=JSON.parse(localStorage.getItem(saveKey));if(!s)return;
-  if([s.coins,s.clicks,s.power,s.pps].every(Number.isFinite)){coins=s.coins;clicks=s.clicks}
-  if(Array.isArray(s.upgrades)){upgrades=s.upgrades.map(u=>({...u}))}
-  gems=Number.isFinite(s.gems)?s.gems:0;rebirths=Number.isFinite(s.rebirths)?s.rebirths:0;totalEarned=Number.isFinite(s.totalEarned)?s.totalEarned:coins;
-  pets=Array.isArray(s.pets)?s.pets:[];equipped=Number.isInteger(s.equipped)?s.equipped:-1;world=Number.isInteger(s.world)?Math.min(s.world,worlds.length-1):0;unlockedWorlds=Array.isArray(s.unlockedWorlds)?s.unlockedWorlds:[0];
-  recalc();
- }catch(e){console.warn("No se pudo cargar la partida",e)}
+function applySnapshot(s){
+ if(!s||typeof s!=="object")return;
+ if(Number.isFinite(s.coins))coins=s.coins;
+ if(Number.isFinite(s.clicks))clicks=s.clicks;
+ if(Array.isArray(s.upgrades))upgrades=s.upgrades.map(u=>({...u}));
+ gems=Number.isFinite(s.gems)?s.gems:0;
+ rebirths=Number.isFinite(s.rebirths)?s.rebirths:0;
+ totalEarned=Number.isFinite(s.totalEarned)?s.totalEarned:coins;
+ pets=Array.isArray(s.pets)?s.pets:[];
+ equipped=Number.isInteger(s.equipped)?s.equipped:-1;
+ world=Number.isInteger(s.world)?Math.min(s.world,worlds.length-1):0;
+ unlockedWorlds=Array.isArray(s.unlockedWorlds)?s.unlockedWorlds:[0];
+ recalc();
 }
+async function save(showMessage=true){
+ if(!currentUser||!authUserId||savingCloud)return;
+ savingCloud=true;
+ try{
+  const {error}=await supabaseClient.from("players").upsert(
+   {id:authUserId,username:currentUser,save_data:gameSnapshot()},
+   {onConflict:"id"}
+  );
+  if(error)throw error;
+  if(showMessage)say("¡Partida guardada online! 💾");
+ }catch(e){
+  console.error("Error guardando en la nube:",e);
+  if(showMessage)say("No se pudo guardar online. Comprueba tu conexión.");
+ }finally{savingCloud=false}
+}
+async function loadCloudPlayer(user,username){
+ authUserId=user.id;
+ currentUser=username;
+ const {data,error}=await supabaseClient.from("players")
+  .select("username,save_data").eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(data&&data.save_data&&Object.keys(data.save_data).length){
+  applySnapshot(data.save_data);
+ }else{
+  resetGameState();
+  const {error:insertError}=await supabaseClient.from("players").upsert(
+   {id:user.id,username,save_data:gameSnapshot()},
+   {onConflict:"id"}
+  );
+  if(insertError)throw insertError;
+ }
+ $("accountName").textContent=username;
+ $("authScreen").style.display="none";
+ render();
+}
+
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")}));
 $("clicker").addEventListener("click",clickCoin);
 $("upgrades").addEventListener("click",e=>{let b=e.target.closest("[data-up]");if(b)buyUpgrade(+b.dataset.up)});
@@ -206,20 +247,47 @@ $("petCollection").addEventListener("click",e=>{let b=e.target.closest("[data-pe
 $("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]");if(b)chooseWorld(+b.dataset.world)});
 $("egg").addEventListener("click",()=>hatch(false));$("goldEgg").addEventListener("click",()=>hatch(true));
 $("rebirthButton").addEventListener("click",rebirth);$("save").addEventListener("click",save);
-$("reset").addEventListener("click",()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){localStorage.removeItem("cw2_save_"+currentUser);location.reload()}});
+$("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
 setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
 function resetGameState(){coins=0;clicks=0;gems=0;rebirths=0;totalEarned=0;upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
-function accounts(){try{return JSON.parse(localStorage.getItem("cw2_accounts")||"{}")}catch(e){return {}}}
-async function passwordHash(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 function authMessage(message){$("authNotice").textContent=message}
-function enterAccount(username,existing){currentUser=username;resetGameState();const key="cw2_save_"+username; if(localStorage.getItem(key)){load(key)}else if(!existing&&localStorage.getItem("clickerWorldSave")){load("clickerWorldSave");localStorage.setItem(key,JSON.stringify(gameSnapshot()));say("¡Hemos importado tu partida anterior!")}else if(existing){load(key)}
- $("accountName").textContent=username;$("authScreen").style.display="none";render();if(!localStorage.getItem(key))save();}
-async function registerAccount(){const username=$("username").value.trim();const password=$("password").value;if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){authMessage("El usuario debe tener 3-20 caracteres: letras, números o _.");return}if(password.length<6){authMessage("La contraseña debe tener al menos 6 caracteres.");return}const all=accounts(),key=username.toLowerCase();if(all[key]){authMessage("Ese nombre ya existe. Inicia sesión.");return}try{all[key]={username,passwordHash:await passwordHash(password)};localStorage.setItem("cw2_accounts",JSON.stringify(all));enterAccount(username,false)}catch(e){authMessage("No se pudo crear la cuenta en este navegador.")}}
-async function loginAccount(){const username=$("username").value.trim(),password=$("password").value;if(!username||!password){authMessage("Escribe tu usuario y contraseña.");return}const all=accounts(),record=all[username.toLowerCase()];if(!record){authMessage("No encuentro esa cuenta. Comprueba el usuario o créala.");return}try{if(await passwordHash(password)!==record.passwordHash){authMessage("Contraseña incorrecta.");return}enterAccount(record.username,true)}catch(e){authMessage("No se pudo comprobar la contraseña en este navegador.")}}
-$("loginBtn").addEventListener("click",loginAccount);$("registerBtn").addEventListener("click",registerAccount);
-$("logoutBtn").addEventListener("click",()=>{save();currentUser=null;$("authScreen").style.display="flex";$("password").value="";authMessage("Has cerrado sesión.")});
-setInterval(()=>{if(currentUser&&pps>0){earn(pps);render();localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()))}},5000);
-window.addEventListener("beforeunload",()=>{if(currentUser)localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()))});
+function internalEmail(username){return username.toLowerCase()+"@clickerworld2.invalid"}
+function validUsername(username){return /^[a-zA-Z0-9_]{3,20}$/.test(username)}
+async function registerAccount(){
+ const username=$("username").value.trim(),password=$("password").value;
+ if(!validUsername(username)){authMessage("El usuario debe tener 3-20 caracteres: letras, números o _.");return}
+ if(password.length<6){authMessage("La contraseña debe tener al menos 6 caracteres.");return}
+ $("registerBtn").disabled=true;$("loginBtn").disabled=true;authMessage("Creando tu cuenta...");
+ try{
+  const {data,error}=await supabaseClient.auth.signUp({
+   email:internalEmail(username),password,options:{data:{username}}
+  });
+  if(error)throw error;
+  if(!data.user)throw new Error("No se recibió el usuario de Supabase.");
+  if(!data.session){authMessage("Cuenta creada. Ahora inicia sesión con tu usuario y contraseña.");return}
+  await loadCloudPlayer(data.user,username);authMessage("");
+ }catch(e){console.error(e);authMessage(e.message||"No se pudo crear la cuenta.")}
+ finally{$("registerBtn").disabled=false;$("loginBtn").disabled=false}
+}
+async function loginAccount(){
+ const username=$("username").value.trim(),password=$("password").value;
+ if(!validUsername(username)||!password){authMessage("Escribe un nombre de usuario válido y tu contraseña.");return}
+ $("loginBtn").disabled=true;$("registerBtn").disabled=true;authMessage("Iniciando sesión...");
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:internalEmail(username),password});
+  if(error)throw error;
+  await loadCloudPlayer(data.user,data.user.user_metadata?.username||username);authMessage("");
+ }catch(e){console.error(e);authMessage("No se pudo iniciar sesión. Comprueba el usuario y la contraseña.")}
+ finally{$("loginBtn").disabled=false;$("registerBtn").disabled=false}
+}
+$("loginBtn").addEventListener("click",loginAccount);
+$("registerBtn").addEventListener("click",registerAccount);
+$("logoutBtn").addEventListener("click",async()=>{
+ await save(false);await supabaseClient.auth.signOut();
+ currentUser=null;authUserId=null;$("authScreen").style.display="flex";
+ $("password").value="";authMessage("Has cerrado sesión.");
+});
+setInterval(()=>{if(currentUser){if(pps>0){earn(pps);render()}save(false)}},5000);
 render();
 </script>
 </body>
