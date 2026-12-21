@@ -215,6 +215,19 @@ header{
 .egg-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;font-size:30px;border-radius:10px;background:linear-gradient(145deg,#454365,#20243f);border:2px solid #8e83b9;box-shadow:inset 0 2px 6px rgba(255,255,255,.13)}
 .egg-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.egg-info b{color:#fff1b7;font-size:14px}.egg-info small{color:#c5c6dc;font-size:11px;line-height:1.25}.egg-info .egg-cost{color:#ffe28a;font-weight:800}.egg-card .buy{white-space:nowrap;min-width:66px}
 @media(max-width:520px){.egg-grid{grid-template-columns:1fr}.egg-card{min-height:86px}}
+
+/* Ilustraciones para las tiendas */
+#upgrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:11px}
+.shop-item{min-width:0;gap:12px;padding:12px;align-items:center}
+.shop-art{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;position:relative;overflow:hidden;border:2px solid #8da5bc;border-radius:12px;background:radial-gradient(circle at 30% 20%,#718eaa,#31465e 58%,#1a293b);box-shadow:inset 0 3px 7px #ffffff30,inset 0 -5px 8px #0005,0 3px 0 #111c2a}
+.shop-art:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff25;border-radius:8px;pointer-events:none}
+.shop-art span{font-size:37px;line-height:1;filter:drop-shadow(0 3px 2px #0008);transform:translateY(-1px)}
+.shop-copy{flex:1;min-width:0}.shop-copy b{font-size:14px;color:#fff0bd}.shop-copy small{display:inline-block;margin-top:4px;color:#d0d9e5;line-height:1.45}
+.diamond-art{background:radial-gradient(circle at 30% 20%,#8d75d2,#3d3476 60%,#211c49);border-color:#b9a5f2}
+.world-art{background:radial-gradient(circle at 30% 20%,#77b6a2,#315c63 60%,#1b303e);border-color:#9bd5c3}
+.secret-art{background:radial-gradient(circle at 30% 20%,#bb8be9,#5d3d8b 60%,#291d4d);border-color:#d6b1f1}
+@media(max-width:520px){.shop-item{gap:9px;padding:9px}.shop-art{width:55px;height:55px;flex-basis:55px}.shop-art span{font-size:30px}.shop-copy b{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -423,21 +436,27 @@ function hatch(golden){
 }
 function equipPet(i){equipped=i;recalc();render();say("¡Mascota equipada!")}
 function chooseWorld(i){const w=worlds[i];if(!w)return;if(!unlockedWorlds.includes(i)){if(coins<w.need){say("Necesitas "+fmt(w.need)+" monedas para desbloquear este mundo.");return}if(!confirm("¿Desbloquear "+w.name+" por "+fmt(w.need)+" monedas?"))return;coins-=w.need;unlockedWorlds.push(i);save(false)}world=i;render();say("¡Bienvenido a "+w.name+"! Multiplicador x"+w.multiplier)}
+const upgradeIcons={
+ "Dedo de acero":"👆","Dedo turbo":"⚡","Robot clicker":"🤖","Fábrica de clics":"🏭",
+ "Superordenador":"💻","Portal de monedas":"🌀","Dedo de oro":"🖐️","Turbo clic":"🚀",
+ "Robot avanzado":"🦾","Fábrica pequeña":"🏗️","Fábrica gigante":"🏭","Imán de monedas":"🧲",
+ "Superimán":"🧲","Multiplicador x2":"✖️","Suerte":"🍀","Mega impulso":"⚡"
+};
 function render(){
  $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier);$("pps").textContent=fmt(pps*petMultiplier);$("gems").textContent=fmt(gems)+" 💎";
  $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota x"+petMultiplier.toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
- $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
- const secret=totalEarned>=100000?"<div class='item'><div><b>🔮 Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
+ $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item shop-item"><div class="shop-art" aria-hidden="true"><span>${upgradeIcons[u.name]||"🛠️"}</span></div><div class="shop-copy"><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
+ const secret=totalEarned>=100000?"<div class='item shop-item'><div class='shop-art secret-art'><span>🔮</span></div><div class='shop-copy'><b>Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
  $("secretBox").innerHTML=secret;
  $("diamondShop").innerHTML=diamondItems.map(item=>{
   const owned=(item.kind==="pet"||item.kind==="world")&&diamondBuys[item.id];
   const price=item.kind==="boost"?fmt(item.cost*(1+(diamondBuys.permanentBoost||0)*0.75)):fmt(item.cost);
-  return `<div class="item"><div><b>${item.emoji} ${item.name}</b><br><small>${item.desc}${item.kind==="boost"?" · Compras: "+(diamondBuys.permanentBoost||0):""}<br>Precio: ${price} 💎</small></div><button class="buy" data-diamond="${item.id}" ${owned||gems<(item.kind==="boost"?item.cost*(1+(diamondBuys.permanentBoost||0)*0.75):item.cost)?"disabled":""}>${owned?"COMPRADO":"COMPRAR"}</button></div>`;
+  return `<div class="item shop-item"><div class="shop-art diamond-art" aria-hidden="true"><span>${item.emoji}</span></div><div class="shop-copy"><b>${item.name}</b><br><small>${item.desc}${item.kind==="boost"?" · Compras: "+(diamondBuys.permanentBoost||0):""}<br>Precio: ${price} 💎</small></div><button class="buy" data-diamond="${item.id}" ${owned||gems<(item.kind==="boost"?item.cost*(1+(diamondBuys.permanentBoost||0)*0.75):item.cost)?"disabled":""}>${owned?"COMPRADO":"COMPRAR"}</button></div>`;
  }).join("");
  $("eggShop").innerHTML=eggTypes.map(e=>`<div class="egg-card"><div class="egg-icon">${e.emoji}</div><div class="egg-info"><b>${e.name}</b><small>${e.desc}</small><small class="egg-cost">Precio: ${fmt(e.cost)} 🪙</small></div><button class="buy" data-egg="${e.id}" ${coins<e.cost?"disabled":""}>ABRIR</button></div>`).join("");
  $("petCollection").innerHTML=pets.length?pets.map((p,i)=>`<div class="pet"><div class="emoji">${p.emoji}</div><b>${p.name}</b><small>${p.rarity}<br>Bonus x${p.bonus}</small><br><button class="buy" data-pet="${i}" style="margin-top:8px">${equipped===i?"EQUIPADA":"EQUIPAR"}</button></div>`).join(""):"<p class='muted'>Todavía no tienes mascotas. ¡Abre un huevo!</p>";
- $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>Multiplicador: x${w.multiplier} · ${i===0?"Gratis":unlockedWorlds.includes(i)?"Desbloqueado":"Precio: "+fmt(w.need)+" monedas"}</small></div><button class="buy" data-world="${i}" ${(!unlockedWorlds.includes(i)&&coins<w.need)?"disabled":""}>${world===i?"ACTUAL":unlockedWorlds.includes(i)?"VIAJAR":"🔓 DESBLOQUEAR · "+fmt(w.need)+" 🪙"}</button></div>`).join("");
+ $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item shop-item"><div class="shop-art world-art" aria-hidden="true"><span>${w.emoji}</span></div><div class="shop-copy"><b>${w.name}</b><br><small>Multiplicador: x${w.multiplier} · ${i===0?"Gratis":unlockedWorlds.includes(i)?"Desbloqueado":"Precio: "+fmt(w.need)+" monedas"}</small></div><button class="buy" data-world="${i}" ${(!unlockedWorlds.includes(i)&&coins<w.need)?"disabled":""}>${world===i?"ACTUAL":unlockedWorlds.includes(i)?"VIAJAR":"🔓 DESBLOQUEAR · "+fmt(w.need)+" 🪙"}</button></div>`).join("");
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
 }
 
