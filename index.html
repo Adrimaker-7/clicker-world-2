@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://rmhdntrblthnblcbbrgi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xuBCMctEWlDudF9CcL_GPA_8Au0sxtD";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clicker World 2 - Rebirth & Pets</title>
