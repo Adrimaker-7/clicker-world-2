@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clicker World 2 - Rebirth & Pets</title>
+<style>
+:root{--bg:#0d1024;--panel:#1b2040;--panel2:#282e57;--gold:#ffdc62;--violet:#a78bfa;--mint:#77f2bd}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#30316d 0,#11142c 48%,#090b18 100%);color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh}
+header{padding:20px 10px;background:#151936;border-bottom:2px solid #554b91;color:var(--gold);font-size:clamp(25px,5vw,38px);font-weight:900;letter-spacing:1px;text-shadow:0 3px #725000}
+main{width:min(850px,95%);margin:18px auto 40px}
+.hero,.panel{background:rgba(27,32,64,.96);border:1px solid #444b7d;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 28px #0003}
+#worldName{color:#c9b8ff;font-weight:bold;font-size:14px;letter-spacing:1px}
+#coins{font-size:clamp(38px,9vw,60px);font-weight:900;color:var(--gold);margin:10px 0 0;text-shadow:0 3px #735000}
+#clicker{width:180px;height:180px;max-width:48vw;max-height:48vw;border-radius:50%;border:9px solid #ffe99b;background:linear-gradient(145deg,#bd8aff,#5534bd);color:white;font-size:65px;cursor:pointer;box-shadow:0 11px 0 #30216e,0 16px 30px #0008;touch-action:manipulation;transition:transform .07s}
+#clicker:active{transform:translateY(7px) scale(.96);box-shadow:0 4px 0 #30216e}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0}
+.stat{background:#242a50;border-radius:12px;padding:11px;font-size:12px;color:#d7d9f5}
+.stat b{display:block;color:var(--gold);font-size:20px;margin-top:5px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}
+.tab,.action{border:0;border-radius:10px;padding:11px 14px;background:#353c70;color:#fff;font-weight:bold;cursor:pointer}
+.tab.active{background:var(--gold);color:#17172a}
+.panel h2{color:#ffe99b;margin:4px 0 14px}
+.section{display:none}.section.active{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;background:var(--panel2);padding:12px;border-radius:12px;margin:9px 0}
+.item small{color:#d4d7f2;line-height:1.55}
+.buy{background:var(--gold);color:#19152a;border:0;border-radius:9px;padding:10px 12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.buy:disabled{opacity:.38;cursor:not-allowed}
+.action{background:#8d7ce2}.green{background:#42c99a;color:#10271e}.red{background:#d96d82}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.pet{background:#2b315c;padding:14px 8px;border-radius:13px}
+.pet .emoji{font-size:36px}.pet b{display:block;margin:6px 0}
+.muted{color:#c4c8e8;font-size:13px}
+.notice{color:var(--mint);min-height:22px;font-weight:bold;margin:10px}
+.progress{height:10px;background:#11152e;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ffdc62);width:0}
+footer{color:#9ba1c9;font-size:12px;padding:20px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.item{align-items:flex-start}.buy{padding:9px 8px;font-size:12px}}
+
+.auth-screen{position:fixed;inset:0;z-index:20;background:rgba(7,9,25,.97);display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:min(430px,100%);background:#1b2040;border:1px solid #625a9e;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0009}
+.auth-card h2{color:var(--gold);margin:0 0 8px}.auth-card input{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #62699b;background:#10152e;color:#fff;font-size:16px}
+.auth-card button{width:100%;margin-top:9px}.auth-note{font-size:12px;color:#c4c8e8;line-height:1.5;margin-top:14px}.accountbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px auto;color:#d9dafa;font-size:13px}.accountbar button{padding:7px 10px}
+</style>
+</head>
+<body>
+<header>🌌 CLICKER WORLD 2 🌌</header>
+<div class="auth-screen" id="authScreen">
+ <div class="auth-card">
+  <h2>🔐 Tu cuenta de Clicker World</h2>
+  <p class="muted">Inicia sesión o crea una cuenta para guardar tu aventura.</p>
+  <input id="username" autocomplete="username" placeholder="Nombre de usuario" maxlength="20">
+  <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" maxlength="80">
+  <button class="buy" id="loginBtn">INICIAR SESIÓN</button>
+  <button class="action" id="registerBtn">CREAR CUENTA</button>
+  <div class="notice" id="authNotice" aria-live="polite"></div>
+  <p class="auth-note">⚠️ Esta versión de prueba guarda las cuentas solo en este navegador y dispositivo. No permite sincronizar partidas entre dispositivos ni ofrece seguridad de un servidor real. No uses una contraseña que utilices en otros sitios.</p>
+ </div>
+</div>
+<main>
+ <div class="accountbar">👤 Sesión: <b id="accountName">—</b><button class="action" id="logoutBtn">Cerrar sesión</button></div>
+ <section class="hero">
+  <div id="worldName">🌍 MUNDO NORMAL</div>
+  <div id="coins">0 🪙</div><div class="muted">TUS MONEDAS</div>
+  <p>¡Haz clic, compra mejoras y conviértete en leyenda!</p>
+  <button id="clicker" aria-label="Conseguir monedas">🖱️</button>
+  <div class="stats">
+   <div class="stat">Clics<b id="clicks">0</b></div>
+   <div class="stat">Por clic<b id="power">1</b></div>
+   <div class="stat">Por segundo<b id="pps">0</b></div>
+   <div class="stat">Gemas<b id="gems">0 💎</b></div>
+  </div>
+  <div class="muted">Mascota equipada: <b id="equipped">Ninguna</b> · Bonus: <b id="petBonus">x1</b></div>
+ </section>
+ <nav class="tabs">
+  <button class="tab active" data-tab="shop">🛒 Tienda</button>
+  <button class="tab" data-tab="pets">🐾 Mascotas</button>
+  <button class="tab" data-tab="worlds">🌎 Mundos</button>
+  <button class="tab" data-tab="rebirth">🔄 Rebirth</button>
+ </nav>
+ <section id="shop" class="panel section active">
+  <h2>🛒 TIENDA DE MEJORAS</h2><div id="upgrades"></div>
+  <div id="secretBox"></div>
+ </section>
+ <section id="pets" class="panel section">
+  <h2>🐾 MASCOTAS Y HUEVOS</h2>
+  <p class="muted">Abre huevos para conseguir mascotas. Equipa una para recibir su bonus.</p>
+  <div class="item"><div><b>🥚 Huevo básico</b><br><small>Puede salir una mascota común, poco común o épica.</small></div><button class="buy" id="egg">ABRIR · 500 🪙</button></div>
+  <div class="item"><div><b>🌟 Huevo dorado</b><br><small>¡Mejores posibilidades de conseguir mascotas raras!</small></div><button class="buy" id="goldEgg">ABRIR · 5.000 🪙</button></div>
+  <h2>Tu colección</h2><div id="petCollection" class="pet-grid"></div>
+ </section>
+ <section id="worlds" class="panel section">
+  <h2>🌎 EXPLORA NUEVOS MUNDOS</h2>
+  <p class="muted">Desbloquea mundos acumulando monedas ganadas durante tu aventura.</p>
+  <div id="worldList"></div>
+ </section>
+ <section id="rebirth" class="panel section">
+  <h2>🔄 RENACIMIENTO (REBIRTH)</h2>
+  <div style="font-size:48px">✨</div>
+  <p>Reinicia tus monedas y mejoras para ganar gemas permanentes y un bonus de poder.</p>
+  <p>Requisito: <b id="rebirthNeed">100.000 🪙</b></p>
+  <p>Gemas que recibirás: <b id="rebirthReward">1 💎</b></p>
+  <div class="progress"><span id="rebirthProgress"></span></div>
+  <p class="muted">Rebirths: <b id="rebirths">0</b> · Bonus permanente: <b id="rebirthBonus">x1</b></p>
+  <button class="buy" id="rebirthButton">¡HACER REBIRTH!</button>
+  <p class="muted">Tus mascotas, mundos desbloqueados y gemas se conservan.</p>
+ </section>
+ <div class="actions">
+  <button class="action green" id="save">💾 Guardar</button>
+  <button class="action" id="reset">🔄 Borrar partida</button>
+ </div>
+ <div class="notice" id="notice" aria-live="polite"></div>
+ <footer>CLICKER WORLD 2 · El progreso se guarda en este navegador. ¡A por el siguiente millón!</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>Math.floor(n).toLocaleString("es-ES");
+const defaultUpgrades=[
+ {name:"Dedo de acero",desc:"+1 por clic",cost:15,type:"click",value:1,level:0},
+ {name:"Dedo turbo",desc:"+5 por clic",cost:100,type:"click",value:5,level:0},
+ {name:"Robot clicker",desc:"+1 por segundo",cost:50,type:"auto",value:1,level:0},
+ {name:"Fábrica de clics",desc:"+10 por segundo",cost:500,type:"auto",value:10,level:0},
+ {name:"Superordenador",desc:"+100 por segundo",cost:5000,type:"auto",value:100,level:0},
+ {name:"Portal de monedas",desc:"+1.000 por segundo",cost:50000,type:"auto",value:1000,level:0}
+];
+const petTypes=[
+ {name:"Gatito",emoji:"🐱",bonus:1.15,rarity:"Común"},
+ {name:"Perrito",emoji:"🐶",bonus:1.2,rarity:"Común"},
+ {name:"Conejito",emoji:"🐰",bonus:1.25,rarity:"Poco común"},
+ {name:"Zorro mágico",emoji:"🦊",bonus:1.5,rarity:"Raro"},
+ {name:"Dragón",emoji:"🐉",bonus:2,rarity:"Épico"},
+ {name:"Unicornio",emoji:"🦄",bonus:2.5,rarity:"Legendario"},
+ {name:"Fénix",emoji:"🔥",bonus:3,rarity:"Mítico"}
+];
+const worlds=[
+ {name:"Mundo normal",emoji:"🌍",need:0},
+ {name:"Mundo de caramelo",emoji:"🍬",need:10000},
+ {name:"Mundo volcánico",emoji:"🌋",need:50000},
+ {name:"Mundo espacial",emoji:"🚀",need:250000},
+ {name:"Mundo secreto",emoji:"👾",need:1000000}
+];
+let coins=0,clicks=0,power=1,pps=0,gems=0,rebirths=0,totalEarned=0;
+let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
+let petMultiplier=1,noticeTimer,currentUser=null;
+function say(t){$("notice").textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
+function recalc(){power=1;pps=0;upgrades.forEach(u=>{if(u.type==="click")power+=u.value*u.level;else pps+=u.value*u.level});petMultiplier=equipped>=0&&pets[equipped]?pets[equipped].bonus:1}
+function earn(n){let amount=n*petMultiplier*(1+rebirths*.25);coins+=amount;totalEarned+=amount}
+function clickCoin(){earn(power);clicks++;render()}
+function buyUpgrade(i){let u=upgrades[i];if(coins<u.cost)return;coins-=u.cost;u.level++;u.cost=Math.ceil(u.cost*1.65);recalc();render();say("¡Mejora comprada! 🚀")}
+function hatch(golden){
+ const cost=golden?5000:500;if(coins<cost){say("¡No tienes suficientes monedas!");return}
+ coins-=cost;let r=Math.random(),index;
+ if(golden){index=r<.28?6:r<.52?5:r<.72?4:r<.88?3:r<.96?2:r<.985?1:0}
+ else{index=r<.015?6:r<.06?5:r<.16?4:r<.34?3:r<.62?2:r<.82?1:0}
+ pets.push({...petTypes[index]});if(equipped<0)equipped=pets.length-1;recalc();render();say("¡Has conseguido "+petTypes[index].emoji+" "+petTypes[index].name+"!")
+}
+function equipPet(i){equipped=i;recalc();render();say("¡Mascota equipada!")}
+function rebirth(){
+ const need=100000*Math.pow(2,rebirths);
+ if(coins<need){say("Aún necesitas más monedas.");return}
+ const reward=Math.max(1,Math.floor(Math.sqrt(coins/need)));
+ if(!confirm("¿Hacer rebirth y recibir "+reward+" gemas? Tus monedas y mejoras volverán a cero."))return;
+ gems+=reward;rebirths++;coins=0;upgrades=structuredClone(defaultUpgrades);recalc();render();say("¡REBIRTH conseguido! ✨")
+}
+function chooseWorld(i){if(totalEarned<worlds[i].need){say("Todavía no has desbloqueado este mundo.");return}world=i;if(!unlockedWorlds.includes(i))unlockedWorlds.push(i);render();say("¡Bienvenido a "+worlds[i].name+"!")}
+function render(){
+ $("coins").textContent=fmt(coins)+" 🪙";$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
+ $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="x"+(petMultiplier*(1+rebirths*.25)).toFixed(2);
+ $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase();
+ $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
+ const secret=totalEarned>=100000?"<div class='item'><div><b>🔮 Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
+ $("secretBox").innerHTML=secret;
+ $("petCollection").innerHTML=pets.length?pets.map((p,i)=>`<div class="pet"><div class="emoji">${p.emoji}</div><b>${p.name}</b><small>${p.rarity}<br>Bonus x${p.bonus}</small><br><button class="buy" data-pet="${i}" style="margin-top:8px">${equipped===i?"EQUIPADA":"EQUIPAR"}</button></div>`).join(""):"<p class='muted'>Todavía no tienes mascotas. ¡Abre un huevo!</p>";
+ $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>${w.need===0?"Disponible": "Desbloqueo: "+fmt(w.need)+" monedas ganadas en total"}</small></div><button class="buy" data-world="${i}" ${totalEarned<w.need?"disabled":""}>${world===i?"ACTUAL":totalEarned>=w.need?"VIAJAR":"🔒 BLOQUEADO"}</button></div>`).join("");
+ const need=100000*Math.pow(2,rebirths),reward=Math.max(1,Math.floor(Math.sqrt(Math.max(0,coins)/need)));
+ $("rebirthNeed").textContent=fmt(need)+" 🪙";$("rebirthReward").textContent=reward+" 💎";$("rebirths").textContent=rebirths;$("rebirthBonus").textContent="x"+(1+rebirths*.25).toFixed(2);
+ $("rebirthProgress").style.width=Math.min(100,coins/need*100)+"%";$("rebirthButton").disabled=coins<need;
+ const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
+}
+function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds}}
+function save(){if(!currentUser)return;localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()));say("¡Partida de "+currentUser+" guardada! 💾")}
+function load(saveKey){
+ try{const s=JSON.parse(localStorage.getItem(saveKey));if(!s)return;
+  if([s.coins,s.clicks,s.power,s.pps].every(Number.isFinite)){coins=s.coins;clicks=s.clicks}
+  if(Array.isArray(s.upgrades)){upgrades=s.upgrades.map(u=>({...u}))}
+  gems=Number.isFinite(s.gems)?s.gems:0;rebirths=Number.isFinite(s.rebirths)?s.rebirths:0;totalEarned=Number.isFinite(s.totalEarned)?s.totalEarned:coins;
+  pets=Array.isArray(s.pets)?s.pets:[];equipped=Number.isInteger(s.equipped)?s.equipped:-1;world=Number.isInteger(s.world)?Math.min(s.world,worlds.length-1):0;unlockedWorlds=Array.isArray(s.unlockedWorlds)?s.unlockedWorlds:[0];
+  recalc();
+ }catch(e){console.warn("No se pudo cargar la partida",e)}
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")}));
+$("clicker").addEventListener("click",clickCoin);
+$("upgrades").addEventListener("click",e=>{let b=e.target.closest("[data-up]");if(b)buyUpgrade(+b.dataset.up)});
+$("petCollection").addEventListener("click",e=>{let b=e.target.closest("[data-pet]");if(b)equipPet(+b.dataset.pet)});
+$("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]");if(b)chooseWorld(+b.dataset.world)});
+$("egg").addEventListener("click",()=>hatch(false));$("goldEgg").addEventListener("click",()=>hatch(true));
+$("rebirthButton").addEventListener("click",rebirth);$("save").addEventListener("click",save);
+$("reset").addEventListener("click",()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){localStorage.removeItem("cw2_save_"+currentUser);location.reload()}});
+setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
+function resetGameState(){coins=0;clicks=0;gems=0;rebirths=0;totalEarned=0;upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
+function accounts(){try{return JSON.parse(localStorage.getItem("cw2_accounts")||"{}")}catch(e){return {}}}
+async function passwordHash(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function authMessage(message){$("authNotice").textContent=message}
+function enterAccount(username,existing){currentUser=username;resetGameState();const key="cw2_save_"+username; if(localStorage.getItem(key)){load(key)}else if(!existing&&localStorage.getItem("clickerWorldSave")){load("clickerWorldSave");localStorage.setItem(key,JSON.stringify(gameSnapshot()));say("¡Hemos importado tu partida anterior!")}else if(existing){load(key)}
+ $("accountName").textContent=username;$("authScreen").style.display="none";render();if(!localStorage.getItem(key))save();}
+async function registerAccount(){const username=$("username").value.trim();const password=$("password").value;if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){authMessage("El usuario debe tener 3-20 caracteres: letras, números o _.");return}if(password.length<6){authMessage("La contraseña debe tener al menos 6 caracteres.");return}const all=accounts(),key=username.toLowerCase();if(all[key]){authMessage("Ese nombre ya existe. Inicia sesión.");return}try{all[key]={username,passwordHash:await passwordHash(password)};localStorage.setItem("cw2_accounts",JSON.stringify(all));enterAccount(username,false)}catch(e){authMessage("No se pudo crear la cuenta en este navegador.")}}
+async function loginAccount(){const username=$("username").value.trim(),password=$("password").value;if(!username||!password){authMessage("Escribe tu usuario y contraseña.");return}const all=accounts(),record=all[username.toLowerCase()];if(!record){authMessage("No encuentro esa cuenta. Comprueba el usuario o créala.");return}try{if(await passwordHash(password)!==record.passwordHash){authMessage("Contraseña incorrecta.");return}enterAccount(record.username,true)}catch(e){authMessage("No se pudo comprobar la contraseña en este navegador.")}}
+$("loginBtn").addEventListener("click",loginAccount);$("registerBtn").addEventListener("click",registerAccount);
+$("logoutBtn").addEventListener("click",()=>{save();currentUser=null;$("authScreen").style.display="flex";$("password").value="";authMessage("Has cerrado sesión.")});
+setInterval(()=>{if(currentUser&&pps>0){earn(pps);render();localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()))}},5000);
+window.addEventListener("beforeunload",()=>{if(currentUser)localStorage.setItem("cw2_save_"+currentUser,JSON.stringify(gameSnapshot()))});
+render();
+</script>
+</body>
+</html>
