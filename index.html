@@ -61,6 +61,155 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
 .gemgame-stats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:12px}
 .gemgame-stats b{color:var(--gold)}
 
+
+/* CLICKER WORLD 2 · VISUAL REFRESH */
+:root{--gold:#ffe27a;--violet:#b69cff;--mint:#75f5c5;--panel:#171d3c;--panel2:#252d58}
+body{background-color:#090d20;background-attachment:fixed}
+header{position:relative;overflow:hidden;padding:26px 12px 23px;background:linear-gradient(115deg,rgba(17,22,55,.97),rgba(54,34,105,.94),rgba(13,54,79,.94));border-bottom:1px solid rgba(190,166,255,.55);box-shadow:0 12px 35px #0007;text-shadow:0 3px 0 #49317d,0 0 22px #b69cff88}
+header:after{content:"✦  ✧  ✦";display:block;margin-top:7px;font-size:12px;letter-spacing:13px;color:#c9b8ff;text-shadow:none;opacity:.85}
+main{width:min(980px,94%);margin:24px auto 48px}
+.hero,.panel{position:relative;background:linear-gradient(145deg,rgba(30,38,78,.94),rgba(15,22,49,.94));border:1px solid rgba(160,145,255,.38);border-radius:23px;padding:20px;margin:17px 0;box-shadow:0 14px 35px #0005,inset 0 1px 0 #ffffff12;backdrop-filter:blur(12px)}
+.hero:before,.panel:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,#ffffff08,transparent 35%,#9c7bff08)}
+#worldName{display:inline-block;padding:7px 13px;border-radius:30px;background:#9c82ff20;border:1px solid #bba8ff55;color:#e0d5ff;font-size:13px}
+#coins{font-size:clamp(42px,9vw,68px);letter-spacing:-2px;color:#ffe47d;text-shadow:0 3px 0 #79551a,0 0 25px #ffcf5870}
+#clicker{width:190px;height:190px;border:7px solid #fff0b8;background:radial-gradient(circle at 32% 25%,#ffe8a0,#ffae4f 38%,#9855e8 72%,#5333a8);box-shadow:0 10px 0 #34206e,0 0 0 9px #b69cff20,0 0 38px #a77aff88,0 18px 35px #0009;font-size:68px}
+#clicker:hover{filter:brightness(1.12);transform:translateY(-3px)}
+.stats{gap:11px}
+.stat{position:relative;background:linear-gradient(145deg,#303a70,#20294e);border:1px solid #9a9eea35;border-radius:16px;padding:14px 10px;box-shadow:inset 0 1px #ffffff12,0 6px 15px #0002}
+.stat b{color:#ffe27a;font-size:22px;text-shadow:0 0 12px #ffdc6260}
+.tabs{gap:9px;margin:22px 0}
+.tab,.action{border:1px solid #b3a5ff45;border-radius:13px;padding:12px 17px;background:linear-gradient(145deg,#414b89,#303969);box-shadow:0 5px 0 #171e43,0 8px 15px #0003;transition:transform .15s,filter .15s,box-shadow .15s}
+.tab:hover,.action:hover,.buy:hover{filter:brightness(1.14);transform:translateY(-2px)}
+.tab:active,.action:active,.buy:active{transform:translateY(2px);box-shadow:0 2px 0 #171e43}
+.tab.active{background:linear-gradient(135deg,#ffe994,#ffbd55);border-color:#fff0b4;color:#292044;box-shadow:0 5px 0 #9b672b,0 0 22px #ffdb7270}
+.panel h2{font-size:clamp(20px,4vw,25px);text-shadow:0 2px 12px #ffdc6240}
+.item{background:linear-gradient(110deg,rgba(55,65,119,.94),rgba(35,44,86,.96));border:1px solid #a9a9ee30;border-radius:16px;padding:14px;margin:11px 0;box-shadow:0 7px 16px #0002;transition:transform .16s,border-color .16s}
+.item:hover{transform:translateY(-2px);border-color:#b9a7ff88}
+.buy{background:linear-gradient(135deg,#ffe995,#ffbd54);color:#281d3d;border:1px solid #fff0b8;border-radius:12px;padding:11px 15px;box-shadow:0 4px 0 #9b672b;font-weight:900;transition:transform .15s,filter .15s}
+.buy:disabled{box-shadow:none}
+.action{background:linear-gradient(135deg,#aa91ff,#7356d7)}
+.green{background:linear-gradient(135deg,#79f2c3,#36bd98);color:#092a28;border:0}
+.red{background:linear-gradient(135deg,#ff9bad,#d65c83);color:#351322;border:0}
+.pet{background:linear-gradient(145deg,#394477,#252e59);border:1px solid #b6a4ff38;border-radius:17px;box-shadow:0 8px 18px #0002;transition:transform .15s}
+.pet:hover{transform:translateY(-4px)}
+.pet .emoji{filter:drop-shadow(0 4px 7px #0005)}
+.progress{height:13px;background:#0d1430;border:1px solid #ffffff20;box-shadow:inset 0 2px 5px #0008}
+.progress span{background:linear-gradient(90deg,#7e67ff,#bd8dff,#ffe27a);box-shadow:0 0 14px #a98aff99;border-radius:20px}
+.notice{padding:9px 13px;border-radius:12px;background:#75f5c515;border:1px solid #75f5c533}
+.auth-screen{background:radial-gradient(ellipse at 50% 20%,#39306e 0%,#111936 48%,#070b1b 100%);backdrop-filter:blur(12px)}
+.auth-card{background:linear-gradient(145deg,#252d5a,#151c3c);border:1px solid #b69cff88;border-radius:25px;box-shadow:0 25px 80px #000b,0 0 35px #987bff25;padding:28px}
+.auth-card h2{font-size:26px;text-shadow:0 0 18px #ffdc6260}
+.auth-card input{border:1px solid #9e9bea66;background:#0e1530;border-radius:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.auth-card input:focus{border-color:#c1aaff;box-shadow:0 0 0 3px #aa8cff25}
+#gemArena{background:radial-gradient(circle at 50% 35%,#286b9c,#14264f 62%,#0b1533);border:2px solid #70ddff;border-radius:20px;box-shadow:inset 0 0 35px #45cfff22,0 10px 25px #0004}
+footer{opacity:.8}
+button{font-family:inherit}
+@media(max-width:520px){main{width:94%;margin-top:14px}.hero,.panel{padding:15px;border-radius:18px}.tab{padding:10px 12px;font-size:13px}.item{gap:8px;padding:11px}.buy{padding:9px 10px}}
+@media(prefers-reduced-motion:no-preference){.hero,.panel{animation:panelIn .45s ease both}@keyframes panelIn{from{opacity:.75;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+
+
+/* CLEAN GAME GUI — inspired by the supplied shop reference */
+:root{--bg:#18232a;--panel:#202c33;--panel2:#26343b;--gold:#f2c94c;--violet:#a94bd0;--mint:#72d65b}
+body{background:#172229!important;color:#f4f4f4;font-family:Arial,sans-serif;text-align:left;background-image:none!important}
+header{padding:14px 18px;background:#202c33;border-bottom:3px solid #111b20;color:#fff;text-align:left;font-size:clamp(22px,4vw,30px);letter-spacing:0;text-shadow:none;box-shadow:none}
+header:after{display:none}
+main{width:min(980px,96%);margin:14px auto 35px}
+.auth-screen{background:#111b20!important;backdrop-filter:none}
+.auth-card{background:#26343b;border:2px solid #111b20;border-radius:8px;box-shadow:0 8px 0 #10191e;padding:24px}
+.auth-card h2{color:#fff;text-shadow:none}
+.auth-card input{background:#172229;border:1px solid #53636b;border-radius:4px}
+.accountbar{justify-content:space-between;background:#26343b;border:1px solid #10191e;border-radius:5px;padding:9px 12px;margin:10px 0;color:#e8eeee}
+.hero,.panel{background:#202c33;border:2px solid #111b20;border-radius:7px;padding:15px;margin:12px 0;box-shadow:0 5px 0 #111b20;backdrop-filter:none}
+.hero:before,.panel:before{display:none}
+#worldName{display:inline-block;background:#31434b;border:1px solid #53636b;border-radius:4px;padding:6px 10px;color:#b8e986;letter-spacing:.5px}
+#coins{font-size:clamp(34px,7vw,54px);color:#f4d35e;letter-spacing:0;text-shadow:none;margin:8px 0 0}
+#clicker{width:128px;height:128px;border:5px solid #e8e8e8;background:#3c9b57;border-radius:12px;box-shadow:0 5px 0 #21663a;font-size:52px;transition:transform .08s}
+#clicker:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#clicker:active{transform:translateY(4px);box-shadow:0 1px 0 #21663a}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.stat{background:#172229;border:1px solid #394a52;border-radius:5px;padding:9px;color:#cbd5d9;box-shadow:none}
+.stat b{color:#f4d35e;font-size:19px;text-shadow:none}
+.tabs{display:flex;justify-content:flex-start;gap:5px;flex-wrap:wrap;margin:13px 0 0;padding:7px;background:#111b20;border:2px solid #0e171c;border-radius:7px 7px 0 0}
+.tab,.action{border:1px solid #111b20;border-radius:4px;padding:10px 16px;background:#3a5964;color:#fff;box-shadow:none;transition:background .12s,transform .12s}
+.tab:hover,.action:hover,.buy:hover{filter:none;transform:translateY(-1px);background:#4b6c77}
+.tab:active,.action:active,.buy:active{transform:translateY(1px);box-shadow:none}
+.tab.active{background:#a94bd0;border-color:#e4a5fa;color:#fff;box-shadow:none}
+.panel.section{margin-top:0;border-top:0;border-radius:0 0 7px 7px}
+.panel h2{font-size:18px;color:#fff;text-shadow:none;background:#a94bd0;padding:8px 10px;margin:0 0 12px;border-radius:4px}
+.item{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;background:#172229;border:1px solid #43545c;border-radius:5px;padding:10px 12px;margin:7px 0;box-shadow:none;transition:border-color .12s}
+.item:hover{transform:none;border-color:#8eacb8}
+.item b{color:#fff;font-size:14px}
+.item small{color:#b9c5c9;line-height:1.45}
+.buy{background:#e8b83f;color:#242016;border:1px solid #ffe18a;border-radius:4px;padding:8px 12px;box-shadow:0 3px 0 #9c7221;font-weight:900;transition:filter .12s;white-space:nowrap}
+.buy:hover{background:#f4ca59;filter:none}
+.buy:disabled{background:#68757a;color:#c0c8ca;border-color:#68757a;box-shadow:none;opacity:.65}
+.action{background:#3a8296;border:1px solid #75b7c8;border-radius:4px}
+.green{background:#388f54;color:white;border:1px solid #6bc27e}.red{background:#a84949;color:white;border:1px solid #d27b7b}
+.pet-grid{gap:8px}.pet{background:#172229;border:1px solid #43545c;border-radius:5px;box-shadow:none;padding:12px 8px}.pet:hover{transform:none}.pet .emoji{filter:none}
+.muted{color:#b9c5c9}.notice{background:#1b3c2a;border:1px solid #477d55;color:#a8efa9;border-radius:4px;padding:8px}
+.progress{height:10px;background:#111b20;border:1px solid #53636b;box-shadow:none}.progress span{background:#72d65b;box-shadow:none}
+#gemArena{background:#142c39;border:2px solid #4d8495;border-radius:6px;box-shadow:none}
+#gemTarget{background:#4ba4d0;box-shadow:none}
+.gemgame-stats{background:#172229;border:1px solid #43545c;border-radius:5px;padding:9px}
+footer{color:#8e9da3;opacity:1;text-align:center}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{gap:4px}.tab{padding:9px 11px;font-size:12px}.item{align-items:center;gap:8px;padding:9px}.buy{font-size:11px;padding:8px}.hero,.panel{padding:11px}#clicker{width:112px;height:112px}}
+
+
+/* GUI TEXTURIZADA: piedra, metal y madera pixelada */
+:root{--bg:#101827;--panel:#202c3d;--panel2:#29394d;--gold:#f2bd48;--violet:#8d65d8;--mint:#63d6a5}
+body{
+ background-color:#101827;
+ background-image:
+  radial-gradient(ellipse at 50% 0%,rgba(61,93,125,.22),transparent 58%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 2px,transparent 2px 6px);
+}
+header{
+ background-color:#26364b;
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 3px,transparent 3px 8px),linear-gradient(180deg,#344b62,#1c2a3c);
+ border-bottom:4px solid #111b29;box-shadow:inset 0 2px rgba(255,255,255,.12),0 5px 0 rgba(0,0,0,.22);
+ text-shadow:2px 2px 0 #172333,-1px -1px 0 #172333;
+}
+.hero,.panel{
+ background-color:#202d40;
+ background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px),linear-gradient(145deg,rgba(65,88,111,.34),rgba(17,27,42,.35));
+ border:2px solid #52677b;border-radius:12px;
+ box-shadow:inset 0 2px rgba(255,255,255,.09),inset 0 -4px rgba(0,0,0,.2),0 7px 0 #111b29,0 12px 20px rgba(0,0,0,.25);
+}
+.panel h2{color:#f5cf78;text-shadow:2px 2px 0 #563f22;border-bottom:2px solid rgba(242,189,72,.25);padding-bottom:9px}
+.stat{
+ background-color:#182536;
+ background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),linear-gradient(180deg,#2c4055,#192738);
+ border:1px solid #53677a;border-radius:8px;box-shadow:inset 0 2px rgba(255,255,255,.08),0 3px 0 #0c1520;
+}
+.item{
+ background-color:#30445a;
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),linear-gradient(180deg,#3b536b,#26384d);
+ border:2px solid #62788c;border-radius:8px;
+ box-shadow:inset 0 2px rgba(255,255,255,.10),inset 0 -3px rgba(0,0,0,.18),0 3px 0 #142131;
+}
+.tab,.action{
+ background-color:#40556c;
+ background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px),linear-gradient(180deg,#536b82,#2d4056);
+ border:2px solid #71879a;border-bottom:4px solid #172535;border-radius:7px;
+ box-shadow:inset 0 1px rgba(255,255,255,.15);transition:transform .12s,filter .12s;
+}
+.tab:hover,.action:hover,.buy:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.tab.active{
+ background-color:#a66bdb;
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 6px),linear-gradient(180deg,#bd8ce9,#8552bb);
+ border-color:#d6b1f1;border-bottom-color:#50316f;color:white;text-shadow:1px 1px #583477;
+}
+.buy{
+ background-color:#e7ad3e;
+ background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 4px),linear-gradient(180deg,#ffd56a,#d99427);
+ border:2px solid #ffe39a;border-bottom:4px solid #87551d;border-radius:6px;
+ box-shadow:inset 0 1px rgba(255,255,255,.35);text-shadow:0 1px rgba(255,255,255,.25);
+}
+#clicker{border-radius:24px;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 3px,transparent 3px 8px),linear-gradient(145deg,#8f75d9,#493b91);border:7px solid #c6b6f0;box-shadow:inset 0 3px rgba(255,255,255,.18),0 8px 0 #29234f,0 12px 20px #0005}
+#clicker:active{transform:translateY(5px);box-shadow:inset 0 3px rgba(255,255,255,.1),0 3px 0 #29234f}
+@media(max-width:520px){.panel,.hero{padding:12px}.item{gap:8px;padding:10px}.tab{padding:9px 10px}}
+
 </style>
 </head>
 <body>
