@@ -15,7 +15,7 @@ const supabaseClient = window.supabaseClient;
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clicker World 2 - Rebirth & Pets</title>
+<title>Clicker World 2 - Pets & Worlds</title>
 <style>
 :root{--bg:#0d1024;--panel:#1b2040;--panel2:#282e57;--gold:#ffdc62;--violet:#a78bfa;--mint:#77f2bd}
 *{box-sizing:border-box}
@@ -97,7 +97,6 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   <button class="tab" data-tab="pets">🐾 Mascotas</button>
   <button class="tab" data-tab="worlds">🌎 Mundos</button>
   <button class="tab" data-tab="minigame">💎 Minijuego</button>
-  <button class="tab" data-tab="rebirth">🔄 Rebirth</button>
  </nav>
  <section id="shop" class="panel section active">
   <h2>🛒 TIENDA DE MEJORAS</h2><div id="upgrades"></div>
@@ -133,17 +132,6 @@ footer{color:#9ba1c9;font-size:12px;padding:20px}
   </div>
   <p style="text-align:center"><button class="buy" id="gemStart">🎮 EMPEZAR PARTIDA</button></p>
   <p class="muted" id="gemMessage" style="text-align:center" aria-live="polite">¡Cada ronda dura 20 segundos!</p>
- </section>
- <section id="rebirth" class="panel section">
-  <h2>🔄 RENACIMIENTO (REBIRTH)</h2>
-  <div style="font-size:48px">✨</div>
-  <p>Reinicia tus monedas y mejoras para ganar gemas permanentes y un bonus de poder.</p>
-  <p>Requisito: <b id="rebirthNeed">100.000 🪙</b></p>
-  <p>Gemas que recibirás: <b id="rebirthReward">1 💎</b></p>
-  <div class="progress"><span id="rebirthProgress"></span></div>
-  <p class="muted">Rebirths: <b id="rebirths">0</b> · Bonus permanente: <b id="rebirthBonus">x1</b></p>
-  <button class="buy" id="rebirthButton">¡HACER REBIRTH!</button>
-  <p class="muted">Tus mascotas, mundos desbloqueados y gemas se conservan.</p>
  </section>
  <div class="actions">
   <button class="action green" id="save">💾 Guardar</button>
@@ -190,7 +178,7 @@ const worlds=[
  {name:"Mundo espacial",emoji:"🚀",need:1000000,multiplier:5},
  {name:"Mundo secreto",emoji:"👾",need:100000000,multiplier:10}
 ];
-let coins=0,clicks=0,power=1,pps=0,gems=0,rebirths=0,totalEarned=0;
+let coins=0,clicks=0,power=1,pps=0,gems=0,totalEarned=0;
 let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
 let petMultiplier=1,coinMultiplier=1,luckBonus=0,diamondMultiplier=1,boostUntil=0;
 let diamondBuys={};let noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
@@ -208,7 +196,7 @@ function recalc(){
 }
 function earn(n){
  const boost=Date.now()<boostUntil?1.5:1;
- let amount=n*worlds[world].multiplier*petMultiplier*(1+rebirths*.25)*coinMultiplier*diamondMultiplier*boost;
+ let amount=n*worlds[world].multiplier*petMultiplier*coinMultiplier*diamondMultiplier*boost;
  coins+=amount;totalEarned+=amount;
 }
 function clickCoin(){earn(power);clicks++;render()}
@@ -250,17 +238,10 @@ function hatch(golden){
  pets.push({...petTypes[index]});if(equipped<0)equipped=pets.length-1;recalc();render();say("¡Has conseguido "+petTypes[index].emoji+" "+petTypes[index].name+"!")
 }
 function equipPet(i){equipped=i;recalc();render();say("¡Mascota equipada!")}
-function rebirth(){
- const need=100000*Math.pow(2,rebirths);
- if(coins<need){say("Aún necesitas más monedas.");return}
- const reward=Math.max(1,Math.floor(Math.sqrt(coins/need)));
- if(!confirm("¿Hacer rebirth y recibir "+reward+" gemas? Tus monedas y mejoras volverán a cero."))return;
- gems+=reward;rebirths++;coins=0;upgrades=structuredClone(defaultUpgrades);recalc();render();say("¡REBIRTH conseguido! ✨")
-}
 function chooseWorld(i){const w=worlds[i];if(!w)return;if(!unlockedWorlds.includes(i)){if(coins<w.need){say("Necesitas "+fmt(w.need)+" monedas para desbloquear este mundo.");return}if(!confirm("¿Desbloquear "+w.name+" por "+fmt(w.need)+" monedas?"))return;coins-=w.need;unlockedWorlds.push(i);save(false)}world=i;render();say("¡Bienvenido a "+w.name+"! Multiplicador x"+w.multiplier)}
 function render(){
- $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier*(1+rebirths*.25));$("pps").textContent=fmt(pps*petMultiplier*(1+rebirths*.25));$("gems").textContent=fmt(gems)+" 💎";
- $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota/renacer x"+(petMultiplier*(1+rebirths*.25)).toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
+ $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier);$("pps").textContent=fmt(pps*petMultiplier);$("gems").textContent=fmt(gems)+" 💎";
+ $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota x"+petMultiplier.toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
  $("upgrades").innerHTML=upgrades.map((u,i)=>`<div class="item"><div><b>${u.name}</b><br><small>${u.desc}<br>Nivel ${u.level} · Precio ${fmt(u.cost)} 🪙</small></div><button class="buy" data-up="${i}" ${coins<u.cost?"disabled":""}>COMPRAR</button></div>`).join("");
  const secret=totalEarned>=100000?"<div class='item'><div><b>🔮 Mejora secreta: Núcleo misterioso</b><br><small>¡Has ganado 100.000 monedas en total! +500 por segundo.</small></div><button class='buy' id='secretBuy'>COMPRAR · 25.000 🪙</button></div>":"<p class='muted'>🔒 Mejora secreta: gana 100.000 monedas en total para descubrirla.</p>";
@@ -272,9 +253,6 @@ function render(){
  }).join("");
  $("petCollection").innerHTML=pets.length?pets.map((p,i)=>`<div class="pet"><div class="emoji">${p.emoji}</div><b>${p.name}</b><small>${p.rarity}<br>Bonus x${p.bonus}</small><br><button class="buy" data-pet="${i}" style="margin-top:8px">${equipped===i?"EQUIPADA":"EQUIPAR"}</button></div>`).join(""):"<p class='muted'>Todavía no tienes mascotas. ¡Abre un huevo!</p>";
  $("worldList").innerHTML=worlds.map((w,i)=>`<div class="item"><div><b>${w.emoji} ${w.name}</b><br><small>Multiplicador: x${w.multiplier} · ${i===0?"Gratis":unlockedWorlds.includes(i)?"Desbloqueado":"Precio: "+fmt(w.need)+" monedas"}</small></div><button class="buy" data-world="${i}" ${(!unlockedWorlds.includes(i)&&coins<w.need)?"disabled":""}>${world===i?"ACTUAL":unlockedWorlds.includes(i)?"VIAJAR":"🔓 DESBLOQUEAR · "+fmt(w.need)+" 🪙"}</button></div>`).join("");
- const need=100000*Math.pow(2,rebirths),reward=Math.max(1,Math.floor(Math.sqrt(Math.max(0,coins)/need)));
- $("rebirthNeed").textContent=fmt(need)+" 🪙";$("rebirthReward").textContent=reward+" 💎";$("rebirths").textContent=rebirths;$("rebirthBonus").textContent="x"+(1+rebirths*.25).toFixed(2);
- $("rebirthProgress").style.width=Math.min(100,coins/need*100)+"%";$("rebirthButton").disabled=coins<need;
  const sb=$("secretBuy");if(sb)sb.addEventListener("click",()=>{if(coins>=25000){coins-=25000;upgrades.push({name:"Núcleo misterioso",desc:"+500 por segundo",cost:100000,type:"auto",value:500,level:1});recalc();render();say("¡Mejora secreta desbloqueada!") }});
 }
 
@@ -320,7 +298,7 @@ $("gemTarget").addEventListener("click",()=>{
  gemGameScore++;$("gemScore").textContent=gemGameScore;moveGemTarget();
 });
 
-function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,rebirths,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil,diamondBuys}}
+function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil,diamondBuys}}
 function applySnapshot(s){
  if(!s||typeof s!=="object")return;
  if(Number.isFinite(s.coins))coins=s.coins;
@@ -335,7 +313,6 @@ function applySnapshot(s){
    .forEach(u=>upgrades.push({...u}));
  }
  gems=Number.isFinite(s.gems)?s.gems:0;
- rebirths=Number.isFinite(s.rebirths)?s.rebirths:0;
  totalEarned=Number.isFinite(s.totalEarned)?s.totalEarned:coins;
  pets=Array.isArray(s.pets)?s.pets:[];
  equipped=Number.isInteger(s.equipped)?s.equipped:-1;
@@ -386,10 +363,10 @@ $("upgrades").addEventListener("click",e=>{let b=e.target.closest("[data-up]");i
 $("petCollection").addEventListener("click",e=>{let b=e.target.closest("[data-pet]");if(b)equipPet(+b.dataset.pet)});
 $("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]");if(b)chooseWorld(+b.dataset.world)});
 $("egg").addEventListener("click",()=>hatch(false));$("goldEgg").addEventListener("click",()=>hatch(true));
-$("rebirthButton").addEventListener("click",rebirth);$("save").addEventListener("click",save);
+$("save").addEventListener("click",save);
 $("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
 setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
-function resetGameState(){coins=0;clicks=0;gems=0;rebirths=0;totalEarned=0;boostUntil=0;diamondBuys={};upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
+function resetGameState(){coins=0;clicks=0;gems=0;totalEarned=0;boostUntil=0;diamondBuys={};upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
 function authMessage(message){$("authNotice").textContent=message}
 function internalEmail(username){return username.toLowerCase()+"@clickerworld2.invalid"}
 function validUsername(username){return /^[a-zA-Z0-9_]{3,20}$/.test(username)}
