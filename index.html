@@ -228,6 +228,140 @@ header{
 .secret-art{background:radial-gradient(circle at 30% 20%,#bb8be9,#5d3d8b 60%,#291d4d);border-color:#d6b1f1}
 @media(max-width:520px){.shop-item{gap:9px;padding:9px}.shop-art{width:55px;height:55px;flex-basis:55px}.shop-art span{font-size:30px}.shop-copy b{font-size:13px}}
 
+
+/* ===== PIXEL DUNGEON EDITION: Clicker World 2 ===== */
+:root{--bg:#321b1a;--panel:#a96549;--panel2:#bd7958;--gold:#ffbf3f;--violet:#a86a45;--mint:#8fe0dc}
+html{background:#281515}
+body{
+ color:#1b1010;
+ background-color:#442522;
+ background-image:repeating-linear-gradient(0deg,transparent 0 42px,rgba(20,8,8,.35) 42px 47px),repeating-linear-gradient(90deg,rgba(20,8,8,.16) 0 3px,transparent 3px 94px),repeating-linear-gradient(0deg,#63352d 0 42px,#3e211f 42px 47px);
+ font-family:ui-monospace,"Courier New",monospace;
+}
+header{
+ background:repeating-linear-gradient(90deg,#d28a5d 0 13px,#bd754f 13px 25px);
+ color:#170d0b;text-shadow:2px 2px 0 #f1b77b;
+ border:7px solid #211313;border-bottom:8px solid #211313;
+ box-shadow:inset 0 0 0 5px #edb27b,0 6px 0 #170c0b;
+ letter-spacing:2px;font-weight:1000;padding:16px 10px;
+}
+main{width:min(1500px,98%);margin:14px auto 36px;display:grid;grid-template-columns:minmax(205px, .82fr) minmax(390px,2fr) minmax(205px,.82fr);gap:10px;align-items:start}
+.accountbar{grid-column:1/-1;grid-row:1;background:#995b43;border:6px solid #211313;outline:4px solid #e8a66f;box-shadow:inset 0 0 0 4px #d38b60;padding:9px;color:#160d0b;font-weight:900}
+.hero{grid-column:2;grid-row:2;margin:0;min-height:570px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background-color:#492522;background-image:repeating-linear-gradient(0deg,transparent 0 37px,rgba(20,8,8,.3) 37px 42px),repeating-linear-gradient(90deg,rgba(20,8,8,.16) 0 3px,transparent 3px 92px),linear-gradient(180deg,#61332c,#482321);border:7px solid #211313;border-radius:0;box-shadow:inset 0 0 0 5px #b97855,0 6px 0 #170c0b;padding:25px 14px}
+.hero:before{content:"🪙  UPGRADE ZONE  🪙";display:block;color:#f8c17d;font-size:13px;letter-spacing:2px}
+#worldName{color:#ffd27c;background:#995b43;border:5px solid #211313;box-shadow:inset 0 0 0 3px #d99568;padding:9px 16px;width:min(100%,420px);font-size:15px}
+#coins{color:#ffbf3f;font-size:clamp(38px,6vw,66px);text-shadow:3px 3px 0 #8b451b,-2px -2px 0 #ffe28a;margin:0}
+.hero>.muted{color:#f3c08b;font-weight:900}
+.hero p{color:#f1c29b;margin:0}
+#clicker{width:190px;height:190px;max-width:48vw;max-height:48vw;border-radius:0;background:repeating-linear-gradient(45deg,#f9c65b 0 9px,#e99c35 9px 18px);border:8px solid #211313;box-shadow:inset 0 0 0 5px #ffe08a,0 8px 0 #160b0a,0 12px 0 #a85e35;color:#28130d;font-size:68px;text-shadow:2px 2px #fff0a5}
+#clicker:active{transform:translateY(7px);box-shadow:inset 0 0 0 5px #ffe08a,0 2px 0 #160b0a}
+.stats{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.stat{background:#a96549;border:4px solid #211313;box-shadow:inset 0 0 0 3px #e5a477;color:#1b0e0b;padding:8px;font-weight:900}.stat b{display:block;color:#fff0bd;font-size:20px;text-shadow:2px 2px #623024}
+.tabs{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0;padding:9px;background:#98583f;border:6px solid #211313;box-shadow:inset 0 0 0 4px #d99568}
+.tab,.action{background:linear-gradient(#c9855b,#98553d);border:4px solid #211313;border-bottom-width:6px;border-radius:0;color:#1b0e0b;padding:10px 15px;font-weight:1000;text-shadow:1px 1px #e9b17d}
+.tab.active{background:linear-gradient(#ffd27c,#d58b4f);color:#1b0e0b;border-color:#211313;box-shadow:inset 0 0 0 2px #ffe0a0}
+.section.active{grid-column:1/-1;grid-row:4}
+.panel{background:#995b43;border:7px solid #211313;border-radius:0;box-shadow:inset 0 0 0 4px #d58e63,0 5px 0 #170c0b;color:#1b100d;padding:18px;margin:0}
+.panel h2{color:#ffe0a0;text-shadow:2px 2px #5a2a20;border-bottom:4px solid #211313;padding-bottom:9px;letter-spacing:1px}
+.item,.egg-card,.pet{background:#bd7958;border:4px solid #281514;border-radius:0;color:#1b0e0b;box-shadow:inset 0 0 0 3px #e5a477,0 4px 0 #2a1412}
+.item small,.egg-info small{color:#49251c}.shop-copy b,.egg-info b{color:#fff0bd;text-shadow:1px 1px #613326}
+.shop-art,.egg-icon{border:4px solid #211313;border-radius:0;background:linear-gradient(145deg,#f5c27b,#a95f3f);box-shadow:inset 0 0 0 3px #e9a76e,0 4px 0 #281412}
+.shop-art:after{border:0}.shop-art span{filter:none;text-shadow:2px 2px #281412}
+.buy{background:linear-gradient(#ffd56d,#df9634);border:4px solid #211313;border-bottom-width:6px;border-radius:0;color:#1b0e0b;text-shadow:1px 1px #ffe9a8;box-shadow:inset 0 0 0 2px #ffe9a8}
+.buy:disabled{filter:grayscale(.8);opacity:.5}
+#diamondShop .item,.world-card{background:#a9684c}
+input,textarea,select{background:#f0c092!important;color:#24110c!important;border:4px solid #211313!important;border-radius:0!important}
+.auth-screen{background:rgba(35,14,12,.97)}.auth-card{background:#995b43;border:7px solid #211313;border-radius:0;box-shadow:inset 0 0 0 4px #d99568,0 8px 0 #170c0b;color:#1b0e0b}.auth-card h2{color:#ffe0a0}
+main:before,main:after{grid-row:2;align-self:stretch;min-height:570px;padding:14px 10px;background:#995b43;border:7px solid #211313;box-shadow:inset 0 0 0 4px #d99568,0 5px 0 #170c0b;color:#1b0e0b;text-align:center;font-weight:1000;letter-spacing:1px;white-space:pre-line}main:before{grid-column:1;content:"UPGRADES\A\A🪙  +1\A\A🪙  +4\A\A⚙️  ROBOT\A\A🏭  FACTORY\A\A\A────────\A\AGPC: 2\A\A\A GPS: 0"}main:after{grid-column:3;content:"UPGRADES\A\A💎  GEMS\A\A🥚  EGGS\A\A🐾  PETS\A\A🌍  WORLDS\A\A\A────────\A\A 16\A\A🔒"}@media(max-width:850px){main:before,main:after{display:none}}
+@media(max-width:850px){main{grid-template-columns:1fr;width:min(720px,96%)}.accountbar,.hero,.tabs,.section.active{grid-column:1;grid-row:auto}.hero{min-height:440px}.tabs{margin:4px 0}.section.active{grid-row:auto}}
+@media(max-width:520px){header{font-size:22px;padding:12px 5px}.hero{padding:14px 9px;min-height:400px}.panel{padding:12px}.tab{padding:8px 9px;font-size:12px}.shop-item{gap:8px}.shop-art{width:54px;height:54px;flex-basis:54px}.shop-art span{font-size:29px}}
+
+
+
+/* PIXEL GAMER MODE — solo estilos; no modifica progreso ni mecánicas */
+:root{
+ --bg:#100b20;--panel:#211632;--panel2:#30203f;
+ --gold:#ffd34e;--violet:#c15cff;--mint:#43f5d0;
+ --pixel-ink:#160d20;--pixel-edge:#080611;--pixel-wood:#a95e42;
+}
+*{font-family:"Courier New",monospace!important;image-rendering:pixelated}
+body{
+ background-color:#160d1b!important;
+ background-image:linear-gradient(rgba(18,8,24,.76),rgba(18,8,24,.86)),
+ repeating-linear-gradient(0deg,transparent 0 30px,rgba(0,0,0,.18) 30px 32px),
+ repeating-linear-gradient(90deg,transparent 0 30px,rgba(0,0,0,.14) 30px 32px)!important;
+ color:#fff2cf;text-shadow:1px 1px 0 #120916;
+}
+header{
+ background:repeating-linear-gradient(90deg,#6e382e 0 16px,#874632 16px 32px)!important;
+ color:#ffe16a!important;border:4px solid var(--pixel-edge)!important;
+ border-bottom:6px solid #e29a5b!important;border-radius:0!important;
+ box-shadow:0 6px 0 #2c1425, inset 0 0 0 4px #c77b4c!important;
+ letter-spacing:3px!important;text-shadow:3px 3px 0 #44202b!important;
+}
+header:after{color:#ffd36b!important;text-shadow:2px 2px #4a202c!important}
+main{width:min(1120px,96%)!important}
+.hero,.panel,.auth-card{
+ background:repeating-linear-gradient(135deg,#302039 0 12px,#34213e 12px 24px)!important;
+ border:4px solid var(--pixel-edge)!important;border-radius:0!important;
+ box-shadow:0 7px 0 #090611, inset 0 0 0 3px #8f563e, inset 0 0 0 6px #d28a54!important;
+ backdrop-filter:none!important;
+}
+.hero{padding:24px 18px!important}
+.hero:before,.panel:before{display:none!important}
+#worldName{
+ border:3px solid #130b1a!important;border-radius:0!important;
+ background:#713f49!important;color:#ffe58a!important;padding:8px 13px!important;
+ box-shadow:inset 0 -4px #432438,0 3px 0 #090611;
+}
+#coins{color:#ffdc55!important;text-shadow:3px 3px 0 #8b451e,5px 5px 0 #090611!important;letter-spacing:1px!important}
+#clicker{
+ border:7px solid #120a18!important;border-radius:0!important;
+ background:linear-gradient(145deg,#ffe47a 0 24%,#f49b32 25% 72%,#9b4b37 73%)!important;
+ box-shadow:0 9px 0 #5c2c32,0 0 0 4px #e6a05d,0 13px 0 #100815!important;
+ image-rendering:pixelated!important;
+}
+#clicker:hover{filter:brightness(1.12)!important;transform:translateY(-2px)}
+.stat,.item,.pet{
+ border:3px solid #100916!important;border-radius:0!important;
+ background:linear-gradient(135deg,#57334a,#35233e)!important;
+ box-shadow:inset 0 0 0 2px #b36b52,0 5px 0 #100815!important;
+}
+.stat b{color:#ffe16a!important;text-shadow:2px 2px 0 #6e342c!important}
+.tabs{gap:10px!important}
+.tab,.action,.buy{
+ border:3px solid #100815!important;border-radius:0!important;
+ font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase;
+ box-shadow:0 5px 0 #090611,inset 0 0 0 2px rgba(255,255,255,.16)!important;
+}
+.tab,.action{background:#713e91!important;color:#fff0d0!important}
+.tab.active,.buy{
+ background:linear-gradient(#ffe37a 0 48%,#e9a23f 49% 100%)!important;
+ color:#291322!important;border-color:#170b16!important;
+ box-shadow:0 5px 0 #743b2c,inset 0 0 0 2px #fff0a8!important;
+}
+.buy:disabled{filter:grayscale(.7)!important;opacity:.5!important;box-shadow:none!important}
+.green{background:#36c99d!important;color:#09251e!important}
+.red{background:#e65b79!important;color:#fff!important}
+.panel h2{color:#ffe27a!important;text-shadow:2px 2px 0 #7d3b39!important;letter-spacing:2px}
+.item:hover,.pet:hover{transform:translateY(-2px)!important;border-color:#ffd36b!important}
+.shop-art{border-radius:0!important;border:3px solid #100815!important;box-shadow:inset 0 0 0 2px #e5a05c,0 4px 0 #100815!important}
+.shop-art span,.pet .emoji{filter:drop-shadow(3px 3px 0 #100815)!important;image-rendering:pixelated}
+.progress{border-radius:0!important;border:3px solid #090611!important;background:#170e20!important}
+.progress span{border-radius:0!important;background:repeating-linear-gradient(90deg,#42f4d0 0 10px,#1cb9b3 10px 20px)!important;box-shadow:none!important}
+.notice{border-radius:0!important;background:#173d3a!important;border:2px solid #43f5d0!important}
+.auth-screen{background:rgba(12,7,19,.97)!important;backdrop-filter:none!important}
+.auth-card{border-radius:0!important}
+.auth-card input{border:3px solid #100815!important;border-radius:0!important;background:#160e20!important}
+.accountbar{background:#25172e;border:3px solid #100815;box-shadow:inset 0 0 0 2px #a96349;padding:8px}
+footer{color:#d5a77d!important}
+@media(max-width:520px){
+ header{letter-spacing:1px!important;padding:18px 6px!important}
+ .hero,.panel{padding:14px 10px!important}
+ .tab,.action{padding:10px 9px!important;font-size:11px!important}
+ .item{gap:8px!important}
+}
+
 </style>
 </head>
 <body>
