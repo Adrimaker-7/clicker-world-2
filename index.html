@@ -440,10 +440,10 @@ footer{color:#d5a77d!important}
   <h2>🏦 BANCO PIXEL</h2>
   <p class="muted">Convierte tus monedas en billetes y guarda tu fortuna.</p>
   <div class="bank-screen">
-   <div class="bank-card"><h3>🪙 MONEDAS</h3><div class="bank-number" id="bankCoins">0</div><div class="bank-info">Cada billete cuesta <b>100.000 monedas</b>.</div></div>
-   <div class="bank-card"><h3>💵 TUS BILLETES</h3><div class="bank-note">100K</div><div class="bank-number" id="bankNotes">0</div><div class="bank-info">Billetes guardados en tu cuenta.</div></div>
+   <div class="bank-card"><h3>🪙 MONEDAS</h3><div class="bank-number" id="bankCoins">0</div><div class="bank-info">Cada billete cuesta <b>1.000.000 monedas</b>.</div></div>
+   <div class="bank-card"><h3>💵 TUS BILLETES</h3><div class="bank-note">1M</div><div class="bank-number" id="bankNotes">0</div><div class="bank-info">Billetes guardados en tu cuenta.</div></div>
   </div>
-  <div class="bank-card" style="margin-top:16px"><h3>💱 CAMBIO DE DINERO</h3><p class="bank-info">100.000 🪙 = 1 💵 billete</p><button class="bank-action" id="exchangeBills">CAMBIAR 100.000 MONEDAS</button><p class="bank-info" id="bankMessage">¡Necesitas 100.000 monedas para conseguir un billete!</p></div>
+  <div class="bank-card" style="margin-top:16px"><h3>💱 CAMBIO DE DINERO</h3><p class="bank-info">1.000.000 🪙 = 1 💵 billete</p><button class="bank-action" id="exchangeBills">CAMBIAR 1.000.000 MONEDAS</button><p class="bank-info" id="bankMessage">¡Necesitas 1.000.000 monedas para conseguir un billete!</p></div>
  </section>
  <section id="billshop" class="panel section">
   <h2>🏪 TIENDA DE BILLETES</h2>
@@ -633,7 +633,7 @@ async function buyBillShopItem(id){
  say("¡Compra realizada! "+item.name+" 🎉 · Saldo: "+fmt(bills)+" 💵");
 }
 function render(){
- if($("billShopBalance"))$("billShopBalance").textContent=fmt(bills);if($("billShopItems"))renderBillShop();if($("bankCoins"))$("bankCoins").textContent=fmt(coins);if($("bankNotes"))$("bankNotes").textContent=fmt(bills);if($("exchangeBills"))$("exchangeBills").disabled=coins<100000;if($("bankMessage"))$("bankMessage").textContent=coins>=100000?"¡Ya puedes cambiar monedas por billetes!":"Te faltan "+fmt(100000-coins)+" monedas para el próximo billete.";
+ if($("billShopBalance"))$("billShopBalance").textContent=fmt(bills);if($("billShopItems"))renderBillShop();if($("bankCoins"))$("bankCoins").textContent=fmt(coins);if($("bankNotes"))$("bankNotes").textContent=fmt(bills);if($("exchangeBills"))$("exchangeBills").disabled=coins<1000000;if($("bankMessage"))$("bankMessage").textContent=coins>=1000000?"¡Ya puedes cambiar monedas por billetes!":"Te faltan "+fmt(1000000-coins)+" monedas para el próximo billete.";
  $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier);$("pps").textContent=fmt(pps*petMultiplier);$("gems").textContent=fmt(gems)+" 💎";
  $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota x"+petMultiplier.toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
@@ -762,8 +762,8 @@ $("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]
 $("eggShop").addEventListener("click",e=>{const b=e.target.closest("[data-egg]");if(b)hatchEgg(b.dataset.egg)});
 $("billShopItems").addEventListener("click",e=>{const b=e.target.closest("[data-bill-item]");if(b)buyBillShopItem(b.dataset.billItem)});
 $("exchangeBills").addEventListener("click",async()=>{
- if(coins<100000){say("Necesitas 100.000 monedas para cambiar un billete.");return}
- coins-=100000;bills++;render();await save(false);say("¡Cambio realizado! Has conseguido 1 billete 💵");
+ if(coins<1000000){say("Necesitas 1.000.000 monedas para cambiar un billete.");return}
+ coins-=1000000;bills++;render();await save(false);say("¡Cambio realizado! Has conseguido 1 billete 💵");
 });
 $("save").addEventListener("click",save);
 $("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
