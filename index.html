@@ -378,10 +378,50 @@ footer{color:#d5a77d!important}
 .billshop-card button{width:100%;padding:12px;border:3px solid #100815;background:#b89aef;color:#171126;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:4px 4px 0 #090611}
 .billshop-card button:disabled{opacity:.45;cursor:not-allowed}
 
+
+/* Acceso Admin en cuadrado superior derecho */
+header{position:relative;padding-right:90px!important}
+.admin-corner{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:62px;height:58px;border:3px solid #171126;border-radius:9px;background:linear-gradient(145deg,#59428d,#2b2050);color:#fff;box-shadow:inset 0 0 0 2px #b69be9,3px 4px 0 #090611;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:23px;cursor:pointer}
+.admin-corner span{font-size:9px;font-weight:900;letter-spacing:1px}
+.admin-overlay{position:fixed;inset:0;z-index:9999;background:#050713df;display:flex;align-items:center;justify-content:center;padding:16px}
+.admin-window{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#252044,#15172e);border:4px solid #8e70cf;box-shadow:0 0 0 4px #090611,0 18px 55px #000b;border-radius:15px;padding:26px 20px;color:#fff;text-align:center}
+.admin-window h2{color:#f7d978;text-shadow:2px 2px #4d3479;margin:8px 0}
+.admin-emblem{font-size:48px}.admin-close{position:absolute;right:10px;top:10px;border:2px solid #100c20;background:#50375e;color:white;border-radius:7px;padding:7px 10px;cursor:pointer}
+.admin-window input{width:100%;max-width:330px;padding:13px;border:2px solid #8e70cf;border-radius:7px;background:#0e1022;color:#fff;font-size:17px;margin:12px auto;display:block;text-align:center}
+.admin-main-btn{padding:12px 20px;border:3px solid #120d20;border-radius:7px;background:linear-gradient(#f3d778,#b98236);color:#21152c;font-weight:900;cursor:pointer;box-shadow:3px 4px 0 #080711}
+.admin-message{min-height:20px;color:#ffb6b6;font-size:13px}.admin-subtitle{color:#c6b7ed;margin-top:0}
+.admin-menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.admin-menu-card{min-height:112px;border:3px solid #171126;border-radius:9px;background:linear-gradient(145deg,#49376e,#28203e);box-shadow:inset 0 0 0 2px #9b7bd0,3px 4px 0 #090611;color:#fff;font-size:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.admin-menu-card b{font-size:14px}.admin-menu-card small{font-size:10px;color:#d4c8ed}
+.admin-feature-info{background:#101326;border:2px solid #57477d;border-radius:8px;padding:14px;min-height:55px;font-size:13px;line-height:1.5;color:#e5def8}
+.admin-exit{margin-top:16px;background:linear-gradient(#d98c8c,#a43e55);color:#fff}
+@media(max-width:520px){.admin-corner{right:7px;width:52px;height:50px}.admin-menu-grid{grid-template-columns:1fr}.admin-menu-card{min-height:78px}}
+
 </style>
 </head>
 <body>
-<header>🌌 CLICKER WORLD 2 🌌</header>
+<header>🌌 CLICKER WORLD 2 🌌<button id="adminCornerBtn" class="admin-corner" title="Abrir Admin Panel" aria-label="Abrir Admin Panel">🛡️<span>ADMIN</span></button></header>
+<div id="adminOverlay" class="admin-overlay" style="display:none">
+ <div class="admin-window">
+  <button id="adminClose" class="admin-close" aria-label="Cerrar">✕</button>
+  <div id="adminLoginView">
+   <div class="admin-emblem">🛡️</div><h2>ADMIN PANEL</h2><p>Acceso exclusivo del administrador</p>
+   <input id="adminPassInput" type="password" inputmode="numeric" maxlength="20" placeholder="Clave de administrador">
+   <button id="adminEnterBtn" class="admin-main-btn">ENTRAR</button>
+   <p id="adminLoginMessage" class="admin-message" aria-live="polite"></p>
+  </div>
+  <div id="adminHomeView" style="display:none">
+   <h2>🛠️ PANEL DE ADMINISTRACIÓN</h2><p class="admin-subtitle">CLICKER WORLD 2</p>
+   <div class="admin-menu-grid">
+    <button class="admin-menu-card" data-admin-section="bans">🚫<b>Baneos</b><small>Banear y desbanear</small></button>
+    <button class="admin-menu-card" data-admin-section="users">👥<b>Usuarios</b><small>Lista de registrados</small></button>
+    <button class="admin-menu-card" data-admin-section="gifts">🎁<b>Regalos</b><small>Enviar recompensas</small></button>
+   </div>
+   <div id="adminFeatureInfo" class="admin-feature-info">Elige una sección para continuar.</div>
+   <button id="adminExitBtn" class="admin-main-btn admin-exit">CERRAR SESIÓN ADMIN</button>
+  </div>
+ </div>
+</div>
 <div class="auth-screen" id="authScreen">
  <div class="auth-card">
   <h2>🔐 Tu cuenta de Clicker World</h2>
@@ -475,6 +515,17 @@ footer{color:#d5a77d!important}
 </main>
 <script>
 const $=id=>document.getElementById(id), fmt=n=>Math.floor(n).toLocaleString("es-ES");
+
+const ADMIN_ACCESS_CODE="38736"; // Acceso visual; no protege acciones del servidor.
+function closeAdminPanel(){$("adminOverlay").style.display="none";$("adminPassInput").value="";$("adminLoginMessage").textContent="";$("adminLoginView").style.display="block";$("adminHomeView").style.display="none"}
+$("adminCornerBtn").addEventListener("click",()=>{$("adminOverlay").style.display="flex"});
+$("adminClose").addEventListener("click",closeAdminPanel);
+$("adminOverlay").addEventListener("click",e=>{if(e.target.id==="adminOverlay")closeAdminPanel()});
+$("adminEnterBtn").addEventListener("click",()=>{if($("adminPassInput").value===ADMIN_ACCESS_CODE){$("adminLoginView").style.display="none";$("adminHomeView").style.display="block";$("adminLoginMessage").textContent=""}else{$("adminLoginMessage").textContent="Clave incorrecta. Inténtalo de nuevo."}});
+$("adminPassInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("adminEnterBtn").click()});
+$("adminExitBtn").addEventListener("click",closeAdminPanel);
+document.querySelectorAll("[data-admin-section]").forEach(btn=>btn.addEventListener("click",()=>{const info={bans:"🚫 BANEOS · La pantalla está preparada. Para banear y desbanear de verdad hay que conectar una función segura en Supabase.",users:"👥 USUARIOS REGISTRADOS · La lista debe cargarse desde una función segura. Nunca se mostrarán contraseñas.",gifts:"🎁 REGALOS · Aquí se preparará el envío de monedas, gemas, billetes y mascotas a un jugador o a todos."};$("adminFeatureInfo").textContent=info[btn.dataset.adminSection]}));
+
 const defaultUpgrades=[
  {name:"Dedo de acero",desc:"+1 por clic",cost:15,type:"click",value:1,level:0},
  {name:"Dedo turbo",desc:"+5 por clic",cost:100,type:"click",value:5,level:0},
