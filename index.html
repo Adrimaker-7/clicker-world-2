@@ -362,6 +362,22 @@ footer{color:#d5a77d!important}
  .item{gap:8px!important}
 }
 
+
+/* BANCO PIXEL: billetes */
+.bank-screen{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+.bank-card{background:linear-gradient(145deg,#275b54,#173b39);border:4px solid #10152e;box-shadow:inset 0 0 0 3px #69c6a5,6px 6px 0 #090d1d;padding:18px;text-align:center;color:#f4f0cf}
+.bank-note{margin:12px auto;padding:14px 8px;max-width:230px;background:repeating-linear-gradient(45deg,#d9bd69 0 8px,#c69c49 8px 16px);border:4px solid #161326;box-shadow:inset 0 0 0 3px #fff0a5;color:#17202c;font-size:26px;font-weight:900;text-shadow:1px 1px #fff}
+.bank-number{font-size:30px;color:#ffe36a;text-shadow:3px 3px #171326;margin:8px}
+.bank-action{width:100%;margin-top:12px;padding:13px;border:3px solid #11152b;background:#e7b94f;color:#171326;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:4px 4px 0 #090d1d}
+.bank-action:disabled{opacity:.45;cursor:not-allowed}
+.bank-info{line-height:1.6;color:#e4e6f4}
+.billshop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+.billshop-card{background:linear-gradient(145deg,#39265e,#201936);border:4px solid #100815;box-shadow:inset 0 0 0 3px #a88be8,6px 6px 0 #090611;padding:16px;text-align:center;color:#f4efff}
+.billshop-art{font-size:42px;background:#171126;border:3px solid #b69be9;padding:12px;margin:0 auto 10px;width:78px}
+.billshop-card p{min-height:42px;color:#d9ccef}
+.billshop-card button{width:100%;padding:12px;border:3px solid #100815;background:#b89aef;color:#171126;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:4px 4px 0 #090611}
+.billshop-card button:disabled{opacity:.45;cursor:not-allowed}
+
 </style>
 </head>
 <body>
@@ -398,6 +414,8 @@ footer{color:#d5a77d!important}
   <button class="tab" data-tab="pets">🐾 Mascotas</button>
   <button class="tab" data-tab="worlds">🌎 Mundos</button>
   <button class="tab" data-tab="minigame">💎 Minijuego</button>
+  <button class="tab" data-tab="bank">💵 Banco</button>
+  <button class="tab" data-tab="billshop">🏪 Tienda de billetes</button>
  </nav>
  <section id="shop" class="panel section active">
   <h2>🛒 TIENDA DE MEJORAS</h2><div id="upgrades"></div>
@@ -418,6 +436,21 @@ footer{color:#d5a77d!important}
   <div id="worldList"></div>
  </section>
 
+ <section id="bank" class="panel section">
+  <h2>🏦 BANCO PIXEL</h2>
+  <p class="muted">Convierte tus monedas en billetes y guarda tu fortuna.</p>
+  <div class="bank-screen">
+   <div class="bank-card"><h3>🪙 MONEDAS</h3><div class="bank-number" id="bankCoins">0</div><div class="bank-info">Cada billete cuesta <b>100.000 monedas</b>.</div></div>
+   <div class="bank-card"><h3>💵 TUS BILLETES</h3><div class="bank-note">100K</div><div class="bank-number" id="bankNotes">0</div><div class="bank-info">Billetes guardados en tu cuenta.</div></div>
+  </div>
+  <div class="bank-card" style="margin-top:16px"><h3>💱 CAMBIO DE DINERO</h3><p class="bank-info">100.000 🪙 = 1 💵 billete</p><button class="bank-action" id="exchangeBills">CAMBIAR 100.000 MONEDAS</button><p class="bank-info" id="bankMessage">¡Necesitas 100.000 monedas para conseguir un billete!</p></div>
+ </section>
+ <section id="billshop" class="panel section">
+  <h2>🏪 TIENDA DE BILLETES</h2>
+  <p class="muted">¡Gasta tus billetes para conseguir mejoras especiales! Tus billetes no se convierten de nuevo en monedas.</p>
+  <div class="bank-card"><h3>💵 BILLETES DISPONIBLES</h3><div class="bank-number" id="billShopBalance">0</div></div>
+  <div id="billShopItems" class="billshop-grid"></div>
+ </section>
  <section id="minigame" class="panel section">
   <h2>💎 CAZADOR DE DIAMANTES</h2>
   <p class="muted">¡Atrapa los diamantes que aparecen! Tienes 20 segundos. Cada 8 diamantes atrapados consigues 1 diamante para tu cuenta (máximo 5 por partida).</p>
@@ -509,10 +542,10 @@ const worlds=[
  {name:"Mundo espacial",emoji:"🚀",need:1000000,multiplier:5},
  {name:"Mundo secreto",emoji:"👾",need:100000000,multiplier:10}
 ];
-let coins=0,clicks=0,power=1,pps=0,gems=0,totalEarned=0;
+let coins=0,clicks=0,power=1,pps=0,gems=0,totalEarned=0,bills=0;
 let upgrades=structuredClone(defaultUpgrades),pets=[],equipped=-1,world=0,unlockedWorlds=[0];
 let petMultiplier=1,coinMultiplier=1,luckBonus=0,diamondMultiplier=1,boostUntil=0;
-let diamondBuys={};let noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
+let diamondBuys={};let billShopBuys={};let noticeTimer,currentUser=null,authUserId=null,savingCloud=false;
 function say(t){$("notice").textContent=t;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
 function recalc(){
  power=1;pps=0;coinMultiplier=1;luckBonus=0;diamondMultiplier=1;
@@ -576,7 +609,31 @@ const upgradeIcons={
  "Robot avanzado":"🦾","Fábrica pequeña":"🏗️","Fábrica gigante":"🏭","Imán de monedas":"🧲",
  "Superimán":"🧲","Multiplicador x2":"✖️","Suerte":"🍀","Mega impulso":"⚡"
 };
+const billShopItems=[
+ {id:"bill_click",name:"Dedo de diamante",emoji:"💎",desc:"Añade +500 de potencia por clic.",price:2,upgrade:{name:"Dedo de diamante",desc:"+500 por clic",cost:0,type:"click",value:500,level:1}},
+ {id:"bill_robot",name:"Robot millonario",emoji:"🤖",desc:"Añade +2.500 monedas por segundo.",price:3,upgrade:{name:"Robot millonario",desc:"+2.500 por segundo",cost:0,type:"auto",value:2500,level:1}},
+ {id:"bill_x2",name:"Cristal multiplicador",emoji:"🔮",desc:"Multiplica tus ganancias por x2 permanentemente.",price:5,upgrade:{name:"Cristal multiplicador",desc:"Multiplica ganancias x2",cost:0,type:"multiplier",value:1,level:1}}
+];
+function renderBillShop(){
+ const host=$("billShopItems");if(!host)return;
+ host.innerHTML=billShopItems.map(item=>{const owned=!!billShopBuys[item.id];return `<div class="billshop-card"><div class="billshop-art">${item.emoji}</div><b>${item.name}</b><p>${item.desc}</p><small>Precio: ${item.price} 💵</small><button data-bill-item="${item.id}" ${owned||bills<item.price?"disabled":""}>${owned?"COMPRADO":"COMPRAR"}</button></div>`}).join("");
+}
+async function buyBillShopItem(id){
+ const item=billShopItems.find(x=>x.id===id);
+ if(!item||billShopBuys[id])return;
+ if(bills<item.price){say("No tienes suficientes billetes.");return;}
+ // Cobro inmediato: resta los billetes antes de entregar la mejora.
+ bills=Math.max(0,bills-item.price);
+ billShopBuys[id]=true;
+ upgrades.push({...item.upgrade});
+ recalc();
+ render();
+ say("Has pagado "+item.price+" billete(s). Te quedan "+fmt(bills)+" 💵");
+ await save(false);
+ say("¡Compra realizada! "+item.name+" 🎉 · Saldo: "+fmt(bills)+" 💵");
+}
 function render(){
+ if($("billShopBalance"))$("billShopBalance").textContent=fmt(bills);if($("billShopItems"))renderBillShop();if($("bankCoins"))$("bankCoins").textContent=fmt(coins);if($("bankNotes"))$("bankNotes").textContent=fmt(bills);if($("exchangeBills"))$("exchangeBills").disabled=coins<100000;if($("bankMessage"))$("bankMessage").textContent=coins>=100000?"¡Ya puedes cambiar monedas por billetes!":"Te faltan "+fmt(100000-coins)+" monedas para el próximo billete.";
  $("coins").textContent=fmt(coins)+" 🪙";if($("gemTotal"))$("gemTotal").textContent=fmt(gems);$("clicks").textContent=fmt(clicks);$("power").textContent=fmt(power*petMultiplier);$("pps").textContent=fmt(pps*petMultiplier);$("gems").textContent=fmt(gems)+" 💎";
  $("equipped").textContent=equipped>=0&&pets[equipped]?pets[equipped].emoji+" "+pets[equipped].name:"Ninguna";$("petBonus").textContent="Mundo x"+worlds[world].multiplier+" · Mascota x"+petMultiplier.toFixed(2)+" · Mejoras x"+coinMultiplier.toFixed(2)+(Date.now()<boostUntil?" · ⚡ TURBO":"");
  $("worldName").textContent=worlds[world].emoji+" "+worlds[world].name.toUpperCase()+" · x"+worlds[world].multiplier;
@@ -636,10 +693,12 @@ $("gemTarget").addEventListener("click",()=>{
  gemGameScore++;$("gemScore").textContent=gemGameScore;moveGemTarget();
 });
 
-function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil,diamondBuys}}
+function gameSnapshot(){return {coins,clicks,power,pps,upgrades,gems,totalEarned,pets,equipped,world,unlockedWorlds,boostUntil,diamondBuys,bills,billShopBuys}}
 function applySnapshot(s){
  if(!s||typeof s!=="object")return;
  if(Number.isFinite(s.coins))coins=s.coins;
+ bills=Number.isFinite(s.bills)?Math.max(0,Math.floor(s.bills)):0;
+ billShopBuys=s.billShopBuys&&typeof s.billShopBuys==="object"?s.billShopBuys:{};
  if(Number.isFinite(s.clicks))clicks=s.clicks;
  if(Array.isArray(s.upgrades)){
   const saved=s.upgrades;
@@ -701,10 +760,15 @@ $("upgrades").addEventListener("click",e=>{let b=e.target.closest("[data-up]");i
 $("petCollection").addEventListener("click",e=>{let b=e.target.closest("[data-pet]");if(b)equipPet(+b.dataset.pet)});
 $("worldList").addEventListener("click",e=>{let b=e.target.closest("[data-world]");if(b)chooseWorld(+b.dataset.world)});
 $("eggShop").addEventListener("click",e=>{const b=e.target.closest("[data-egg]");if(b)hatchEgg(b.dataset.egg)});
+$("billShopItems").addEventListener("click",e=>{const b=e.target.closest("[data-bill-item]");if(b)buyBillShopItem(b.dataset.billItem)});
+$("exchangeBills").addEventListener("click",async()=>{
+ if(coins<100000){say("Necesitas 100.000 monedas para cambiar un billete.");return}
+ coins-=100000;bills++;render();await save(false);say("¡Cambio realizado! Has conseguido 1 billete 💵");
+});
 $("save").addEventListener("click",save);
 $("reset").addEventListener("click",async()=>{if(confirm("¿Borrar todo tu progreso, mascotas y gemas? Esta acción no se puede deshacer.")){resetGameState();render();await save(false);say("Partida reiniciada y guardada online.")}});
 setInterval(()=>{if(pps>0){earn(pps);render()}},1000);
-function resetGameState(){coins=0;clicks=0;gems=0;totalEarned=0;boostUntil=0;diamondBuys={};upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
+function resetGameState(){coins=0;clicks=0;gems=0;totalEarned=0;bills=0;boostUntil=0;diamondBuys={};billShopBuys={};upgrades=structuredClone(defaultUpgrades);pets=[];equipped=-1;world=0;unlockedWorlds=[0];recalc()}
 function authMessage(message){$("authNotice").textContent=message}
 function internalEmail(username){return username.toLowerCase()+"@clickerworld2.invalid"}
 function validUsername(username){return /^[a-zA-Z0-9_]{3,20}$/.test(username)}
